@@ -1,0 +1,36 @@
+views {
+	view STHContext of SettlementTransactionHandler {
+		title 'Settlement Transaction Handler / Context'
+		include
+			SettlementTransactionHandler,
+			DiMapsFTP,
+			D365FO
+	}
+	
+	view STHContainer of SettlementTransactionHandler {
+		title 'Settlement Transaction Handler / Container'
+		include *
+	}
+	
+	view STHComponent of SettlementTransactionHandler {
+		title 'Settlement Transaction Handler / Component'
+		include
+			SettlementTransactionHandler,
+			AccountingEmployee,
+			SettlementAggregators,
+			SettlementAggregators.*,
+			SettlementTransactionGateway,
+			SettlementTransactionGatewayFrontend,
+			D365FO
+	}
+	
+	view STGWComponent of SettlementTransactionHandler.SettlementTransactionGateway {
+		title 'Settlement Transaction Handler / Settlement Transaction Gateway / Component'
+		include *
+	}
+	
+	view SAGGRComponent of SettlementTransactionHandler.SettlementAggregators {
+		title 'Settlement Transaction Handler / Settlement Aggregators / Component'
+		include *
+	}
+}

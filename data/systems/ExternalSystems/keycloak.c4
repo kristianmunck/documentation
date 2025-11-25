@@ -1,0 +1,7 @@
+model {
+	keycloak = externalSoftwaresystem 'Keycloak Server' {
+		#external-system
+		description 'Keycloak supports various protocols such as OpenID, OAuth version 2.0 and SAML and provides features such as user management, two-factor authentication, permissions and roles management, creating token services, etc.'
+		icon ./keycloak.svg
+	}
+}

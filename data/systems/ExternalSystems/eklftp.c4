@@ -1,0 +1,6 @@
+model {
+	eklFTP = externalSoftwaresystem  'EKL FTP Server' {
+		#external-system
+		description 'EKL is using data from dao to provide its services. Dao is Customer to Embrace delivering EKL.'
+	}
+}

@@ -1,0 +1,30 @@
+views {
+	dynamic view UBDDataProcessingFlow {
+		title 'Product Delivery Adapter / Flow Diagrams'
+		
+		distCtrl
+			-> ftpConnector 'getDeliveryDataFromUbd' {
+				notes '
+					FtpConnectorService connects to UBD ftp server.
+				'
+			}
+		
+		ftpConnector
+			-> ubdFTP 'retrieveFiles' {
+				notes '
+					When files are read, a modtaget_yyyymmdd folder is created.
+					Read files are moved to that folder, used by UBD for logging.
+				'
+			}
+			
+		ubdFTP -> ftpConnector 'Optional <Map<String, byte[]>> (deliveryFiles)'
+		ftpConnector -> distCtrl 'Optional <Map<String, byte[]>> (deliveryFiles)'
+		
+		distCtrl -> dataProviderAdpt 'adptDeliveriesToCustoerDistributionDataList(deliveryFiles.get())'
+		dataProviderAdpt -> distCtrl 'List<CustomerDistributionData> (customerDistributionData)'
+		
+		
+			
+	}
+}
+					

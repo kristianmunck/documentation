@@ -1,0 +1,55 @@
+model {
+	extend WMSConnectorService {
+		WMSIntegrationGateway = container 'WMS Integration Gateway' {
+			summary 'Handling communication with WMS'
+			description 'Exchanging data with the WMS Integration backend over dedicated message queue.'
+			technology '[Java, Spring Boot]'
+		}
+
+		IntegrationAdapter = container 'Integration Adapter' {
+			summary 'Handling mapping to WMS format'
+			description 'Communicate with the WMS Integration backend over dedicated message queue.'
+			technology '[Java, Spring Boot]'
+		}
+		
+		WMSQATestSimulator = container 'WMS QA Test Simulator' {
+			summary 'Producing test data to use for QA testing of WMS integration'
+			description '
+				Using test data that is extracted from legacy system, to produce test data for the WMS system.
+				The format following the format that will be provided by the WMS Connector backend, when that is being
+				fully developed.
+				It is communicating over the same message queue, making it possible to develop the WMS Connector Backend in parallel
+				and without need for changing the Beumer Connector Gateway.
+				'
+			technology '[Java, Spring Boot]'
+		}
+		
+		WMSConnectorServiceMessageQueue = MessageQueueRabbit 'WMS Connector Message Queue' {
+			summary 'Handling internal transport of WMS messages'
+			description '
+				An internal message queue is implemented to cater for changing traffic during peak periods.
+				The message queue provides loose coupling and high availability.
+				'
+			style {
+				color secondary
+			}
+		}
+		
+		WMSIntegrationGateway -> WMSConnectorServiceMessageQueue 'publish/subscribe'	{
+			technology '[MQTT]'
+		}
+		WMSIntegrationGateway -> beumerWMS 'Communicating with Beumer WMS Integration'	{
+			technology 'REST/https'
+		}
+		IntegrationAdapter -> WMSConnectorServiceMessageQueue 'publish/subscribe'	{
+			technology '[MQTT]'
+		}
+		IntegrationAdapter -> daoMessageQueue 'publish/subscribe'	{
+			technology '[MQTT]'
+		}
+		WMSQATestSimulator -> WMSConnectorServiceMessageQueue 'publish/subscribe'	{
+			technology '[MQTT]'
+		}
+	}
+}	
+	

@@ -1,0 +1,28 @@
+model {
+	WMSConnectorService = softwaresystem 'WMS Connector Service' {
+		#microservice
+		summary 'Handling WMS integration'
+		description '''		
+			### Generic Microservice
+			The WMS Connector Service is a generic microservice capable
+			of handling integration with any kind of WMS system.			
+			
+			#### Two main components:
+			###### WMS Integration Adapter: 
+			Responsible for mapping the required details 
+			from messages received from the daoOne Message Queue 
+			into the format required by the WMS system.
+			###### WMS Integration Gateway: 
+			Responsible for the direct communication with the WMS system.
+			
+			***REST API over https***
+
+
+			'''
+		icon ../../local_icons/microservice.png
+	}
+	
+	WMSConnectorService -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'MQTT'
+	}
+}

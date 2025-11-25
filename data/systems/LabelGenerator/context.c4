@@ -1,0 +1,11 @@
+model {
+	LabelGenerator = softwaresystem 'Label Generator' {
+		#microservice
+		description 'Generates Labels.'
+		icon ../../local_icons/microservice.png
+	}
+	
+	LabelGenerator -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'MQTT'
+	}
+}

@@ -1,0 +1,107 @@
+model {
+// Integration Adapter
+	extend WMSConnectorService.IntegrationAdapter {
+		IntegrationAdapterHandler = component 'Integration Adapter Handler' {
+			description 'Orchestrating mapping and transport of item messages'
+			technology '[Java, Spring Boot]'
+		}
+		IntegrationMQController = component 'Integration MQ Controller' {
+			description 'Responsible for communication with dedicated queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}
+		daoOneMQController = component 'daoOne MQ Controller' {
+			description 'Responsible for communication with central daoOne Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}
+		
+		DocumentDB = NoSQLDatabase 'Document Database' {
+			description 'Contains raw and formatted JSON objects'
+			style {
+				color light-sky
+			}
+		}
+		
+		IntegrationAdapterHandler -> DocumentDB 'CRUD'	{
+			technology 'JSON'
+		}
+		IntegrationAdapterHandler -> OutboundController	'Uses'	{
+			technology 'REST / https'
+		}
+		IntegrationAdapterHandler -> InboundController	{
+			technology 'REST / https'
+		}
+		IntegrationMQController -> WMSConnectorService.WMSConnectorServiceMessageQueue 'publish / subscribe'	{
+			technology 'MQTT'
+		}
+		daoOneMQController -> daoMessageQueue 'publish / subscribe'		{
+			technology 'MQTT'
+		}
+
+	}
+	
+// WMS Integration Gateway
+	extend WMSConnectorService.WMSIntegrationGateway {
+		IntegrationMQController = component 'Integration MQ Controller' {
+			description 'Responsible for communication with dedicated queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}
+		APIController = component 'API Controller' {
+			description 'Receiving inbound API calls from Beumer WMS'
+			technology '[Java, Spring Boot]'
+		}
+		APIClientController = component 'API Client Controller' {
+			description 'Calling Beumer WMS API'
+			technology '[Java, Spring Boot]'
+		}		
+		IntegrationMQController -> WMSConnectorService.WMSConnectorServiceMessageQueue 'publish / subscribe'	{
+			technology 'MQTT'
+		}
+		beumerWMS -> APIController 'Calling dao with updates'{
+			technology 'REST / https'
+		}
+		APIClientController -> beumerWMS 'Calling PreAnnounce API'{
+			technology 'REST / https'
+		}
+	}
+	
+// WMS QA Test Simulator
+	extend WMSConnectorService.WMSQATestSimulator {
+		 TestSimulationHandler = component 'Test Simulation Handler' {
+			description 'Handling generating test data and publish to queue'
+			technology '[Java, Spring Boot]'
+		}
+		
+		APIController = component 'APIController' {
+			description 'Receiving testdata and config changes'
+			technology '[Java, Spring Boot]'
+		}
+		
+		OutboundController = component 'OutboundController' {
+			description 'Publishing test data to message queue'
+			technology '[Java, Spring Boot]'
+		}
+		
+		InboundController = component 'InboundController' {
+			description 'Subscribing to WMS messages'
+			technology '[Java, Spring Boot]'
+		}
+		
+		Database = SQLDatabase 'Database' {
+			description 'Contains test data and configuration'
+			style {
+				color light-sky
+			}
+		}
+			
+		APIController -> TestSimulationHandler 'uses'
+		TestSimulationHandler -> Database 'CRUD'
+		TestSimulationHandler -> OutboundController 'uses'
+		TestSimulationHandler -> InboundController 'uses'
+		
+		WMSConnectorService.IntegrationAdapter.IntegrationMQController -> WMSConnectorService.WMSConnectorServiceMessageQueue 'publish / subscribe'	{
+			technology 'MQTT'
+		}
+	}
+}
+		
+	

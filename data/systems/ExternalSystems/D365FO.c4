@@ -1,0 +1,6 @@
+model {
+	D365FO = externalSoftwaresystem 'D365 Finance Operations' {
+			#external-system
+			description 'ERP System used by dao Finance'
+	}
+}

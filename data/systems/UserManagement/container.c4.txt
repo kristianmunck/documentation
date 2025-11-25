@@ -1,0 +1,31 @@
+model {
+	UserManagementSystemBoundary = softwaresystemBoundary "User Management System" {
+	
+		CosmosUserManagement = cosmos-ui "Cosmos User Management" {
+			description "Provides a user management admin panel."
+		}
+	
+		UserManagementService = container "User Management Service" {
+			description "Provides user management functionality via a JSON/HTTPS API."	
+		}
+	}
+
+	DaoEmployee -> CosmosUserManagement "Manage end-user profiles"
+
+	CosmosUserManagement -> UserManagementService {
+		description "Makes API calls to"
+		technology "JSON/HTTPS"
+	}
+	daoApp -> UserManagementService {
+		description "Makes API calls to"
+		technology "JSON/HTTPS"
+	}
+	pakkeDaoAs -> UserManagementService {
+		description "Makes API calls to"
+		technology "JSON/HTTPS"
+	}	
+	UserManagementService -> keycloak {
+		description "Makes API calls to"
+		technology "JSON/HTTPS"
+	}
+}

@@ -1,0 +1,107 @@
+specification {
+	color light-sky rgb(135,206,250)
+
+	element dao-employee {
+		notation 'Person, dao Employee'
+		style {
+			shape person
+			color blue
+		}
+	}
+	element end-user {
+		notation 'Person, End user'
+		style {
+			shape person
+			color green
+		}
+	}
+	element softwaresystem {
+		notation 'Software System'
+	}
+	element softwaresystemBoundary {
+		notation 'Software System'
+		style {
+			color primary
+			opacity 25%
+		}
+	}
+	element externalSoftwaresystem {
+		notation 'External Software System'
+		style {
+			color gray
+		}
+	}
+	element container {
+		notation 'Container'
+		style {
+			color secondary
+		}
+	}
+	element component {
+		notation 'Component'
+		style {
+			color light-sky
+		}
+	}
+	element cosmos-ui {
+		notation 'Web UI, Cosmos'
+		technology 'Svelte'
+		style {
+			shape browser
+		}
+	}
+	element dao-app {
+		notation 'Mobile App, dao App'
+		technology 'React Native, Android, iOS'
+		style {
+			shape mobile
+		}
+	}
+	element pakke-dao-as {
+		notation 'Web UI, pakke.dao.as'
+		technology 'React Native'
+		style {
+			shape browser
+		}		
+	}	
+	element MariaDB {
+		notation 'Database, Legacy'
+		style {
+			shape storage
+			icon ./mariadb.svg
+		}
+	}
+	element SQLDatabase {
+		style {
+			shape storage
+			icon tech:postgresql
+		}
+	}
+	element NoSQLDatabase {
+		style {
+			shape storage
+			icon tech:mongodb
+		}
+	}
+	element AzureBlobStorage {
+		style {
+			shape storage
+		}
+	}
+	element MessageQueueRabbit {
+		style {
+			shape queue
+			icon tech:rabbitmq
+		}
+		technology '[Rabbit MQ]'
+	}
+	tag external-system {
+		color #CC33FF
+	}
+	tag microservice {
+		color rgb(0,128,0)
+	}
+	tag dao-legacy {
+		color #CC0000
+	}
+}

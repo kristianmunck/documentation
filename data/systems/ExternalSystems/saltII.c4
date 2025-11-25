@@ -1,0 +1,6 @@
+model {
+	saltII = externalSoftwaresystem 'SALT II Transaction Gateway' {
+		#external-system
+		description 'Handling inbound and outbound transactions over the SALT II MQ'
+	}
+}
