@@ -16,16 +16,16 @@ views {
 				WMSQATestSimulator
 	}
 	
-	view IntegrationAdapterComponent of WMSConnectorService.WMSFormatAdapter {
-		title 'WMS Connector Service / Component / Integration Adapter '
+	view WMSFormatAdapterComponent of WMSConnectorService.WMSFormatAdapter {
+		title 'WMS Connector Service / Component / WMS Format Adapter '
 		description '
 			This diagram shows the relations between components in the application.
 			'
 		include *
 	}
 	
-	view WMSIntegrationGatewayComponent of WMSConnectorService.WMSIntegrationGateway {
-		title 'WMS Connector Service / Component / WMS Integration Gateway'
+	view WMSGatewayComponent of WMSConnectorService.WMSGateway {
+		title 'WMS Connector Service / Component / WMS Gateway'
 		description '
 			This diagram shows the relations between components in the application.
 			'

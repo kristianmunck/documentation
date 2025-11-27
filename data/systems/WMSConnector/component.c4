@@ -72,8 +72,8 @@ model {
 		}
 	}
 	
-// WMS Integration Gateway
-	extend WMSConnectorService.WMSIntegrationGateway {
+// WMS Gateway
+	extend WMSConnectorService.WMSGateway {
 		GatewayHandler = component 'Gateway Handler' {
 			description 'Responsible for orchestrating internal flow of data'
 			technology '[Java, Spring Boot]'
