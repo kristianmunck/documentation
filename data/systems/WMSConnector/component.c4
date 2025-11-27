@@ -1,17 +1,41 @@
 model {
-// Integration Adapter
-	extend WMSConnectorService.IntegrationAdapter {
-		IntegrationAdapterHandler = component 'Integration Adapter Handler' {
+// WMS Format Adapter
+	extend WMSConnectorService.WMSFormatAdapter {
+		Orchestrator = component 'Orchestrator' {
 			description 'Orchestrating mapping and transport of item messages'
 			technology '[Java, Spring Boot]'
 		}
-		IntegrationMQController = component 'Integration MQ Controller' {
-			description 'Responsible for communication with dedicated queue'
+		
+		WMSMQSubscriber = component 'WMS MQ Subscriber' {
+			description 'Responsible for subscribe to WMS message queue'
 			technology '[Java, Spring Boot, MQTT]'
 		}
-		daoOneMQController = component 'daoOne MQ Controller' {
-			description 'Responsible for communication with central daoOne Message Queue'
+		
+		WMSMQPublisher = component 'WMS MQ Publisher' {
+			description 'Responsible for publish to WMS message queue'
 			technology '[Java, Spring Boot, MQTT]'
+		}		
+		daoOneMQSubscriber = component 'daoOne MQ Subscriber' {
+			description 'Responsible for subscribing to daoOne Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}	
+		daoOneMQPublisher = component 'daoOne MQ Publisher' {
+			description 'Responsible for publish to daoOne Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}		
+		WMSToDaoOneAdapter = component 'WMS To daoOne Adapter'	{
+			description 'Responsible for mapping WMS Format to daoOne JSON objects'
+			technology '[Java, Spring Boot]'
+		}
+		
+		DaoOneToWMSAdapter = component 'daoOne To WMS Adapter'	{
+			description 'Responsible for mapping daoOne Format to WMS JSON objects'
+			technology '[Java, Spring Boot]'
+		}
+		
+		RepositoryHandler = component 'Repository Handler'	{
+			description 'Handling database operations'
+			technology '[Java, Spring Boot, JSON]'
 		}
 		
 		DocumentDB = NoSQLDatabase 'Document Database' {
@@ -21,52 +45,83 @@ model {
 			}
 		}
 		
-		IntegrationAdapterHandler -> DocumentDB 'CRUD'	{
+		WMSMQSubscriber -> Orchestrator	'Uses'
+		Orchestrator -> WMSMQPublisher	'Uses'
+		daoOneMQSubscriber -> Orchestrator 'Uses'
+		Orchestrator -> daoOneMQPublisher 'Uses'
+		
+		Orchestrator -> WMSToDaoOneAdapter	'Uses'
+		Orchestrator -> DaoOneToWMSAdapter	'Uses'
+		Orchestrator -> RepositoryHandler 'Uses'
+		
+		RepositoryHandler -> DocumentDB 'CRUD'	{
 			technology 'JSON'
 		}
-		IntegrationAdapterHandler -> OutboundController	'Uses'	{
-			technology 'REST / https'
-		}
-		IntegrationAdapterHandler -> InboundController	{
-			technology 'REST / https'
-		}
-		IntegrationMQController -> WMSConnectorService.WMSConnectorServiceMessageQueue 'publish / subscribe'	{
+		
+		WMSMQSubscriber -> WMSConnectorServiceMessageQueue 'subscribes'	{
 			technology 'MQTT'
 		}
-		daoOneMQController -> daoMessageQueue 'publish / subscribe'		{
+		WMSMQPublisher -> WMSConnectorServiceMessageQueue 'publishes'		{
 			technology 'MQTT'
 		}
-
+		daoOneMQSubscriber -> daoMessageQueue 'subscribes'	{
+			technology 'MQTT'
+		}
+		daoOneMQPublisher -> daoMessageQueue 'publishes'		{
+			technology 'MQTT'
+		}
 	}
 	
 // WMS Integration Gateway
 	extend WMSConnectorService.WMSIntegrationGateway {
-		IntegrationMQController = component 'Integration MQ Controller' {
-			description 'Responsible for communication with dedicated queue'
+		GatewayHandler = component 'Gateway Handler' {
+			description 'Responsible for orchestrating internal flow of data'
+			technology '[Java, Spring Boot]'
+		}
+		WMSMQSubscriber = component 'WMS MQ Subscriber' {
+			description 'Responsible for subscribe to WMS message queue'
 			technology '[Java, Spring Boot, MQTT]'
 		}
+		
+		WMSMQPublisher = component 'WMS MQ Publisher' {
+			description 'Responsible for publish to WMS message queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}
+		
 		APIController = component 'API Controller' {
 			description 'Receiving inbound API calls from Beumer WMS'
-			technology '[Java, Spring Boot]'
+			technology '[Java, Spring Boot, REST]'
 		}
-		APIClientController = component 'API Client Controller' {
-			description 'Calling Beumer WMS API'
-			technology '[Java, Spring Boot]'
-		}		
-		IntegrationMQController -> WMSConnectorService.WMSConnectorServiceMessageQueue 'publish / subscribe'	{
+		
+		PreAnnounceAPIClient = component 'Pre Announce API Client' {
+			description 'Calling Beumer WMS Pre Announce API'
+			technology '[Java, Spring Boot, REST]'
+		}
+		
+		WMSMQSubscriber -> WMSConnectorServiceMessageQueue 'subscribes'	{
 			technology 'MQTT'
 		}
-		beumerWMS -> APIController 'Calling dao with updates'{
+		WMSMQPublisher -> WMSConnectorServiceMessageQueue 'publishes'		{
+			technology 'MQTT'
+		}
+		
+		GatewayHandler -> WMSMQPublisher 'Uses'
+		WMSMQSubscriber -> GatewayHandler 'Uses'
+		APIController -> GatewayHandler 'Uses'
+		GatewayHandler -> PreAnnounceAPIClient 'Uses'
+		
+		beumerWMS -> APIController 'Calling dao API with updates'{
 			technology 'REST / https'
 		}
-		APIClientController -> beumerWMS 'Calling PreAnnounce API'{
+		
+		PreAnnounceAPIClient -> beumerWMS 'Calling PreAnnounce API'{
 			technology 'REST / https'
 		}
 	}
 	
 // WMS QA Test Simulator
-	extend WMSConnectorService.WMSQATestSimulator {
-		 TestSimulationHandler = component 'Test Simulation Handler' {
+	extend WMSQATestSimulator {
+		TestSimulationHandler = component 'Test Simulation Handler' {
 			description 'Handling generating test data and publish to queue'
 			technology '[Java, Spring Boot]'
 		}
@@ -76,14 +131,19 @@ model {
 			technology '[Java, Spring Boot]'
 		}
 		
-		OutboundController = component 'OutboundController' {
-			description 'Publishing test data to message queue'
-			technology '[Java, Spring Boot]'
+		WMSMQSubscriber = component 'WMS MQ Subscriber' {
+			description 'Responsible for subscribe to WMS message queue'
+			technology '[Java, Spring Boot, MQTT]'
 		}
 		
-		InboundController = component 'InboundController' {
-			description 'Subscribing to WMS messages'
-			technology '[Java, Spring Boot]'
+		WMSMQPublisher = component 'WMS MQ Publisher' {
+			description 'Responsible for publish to WMS message queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}
+		
+		RepositoryHandler = component 'Repository Handler'	{
+			description 'Handling database operations'
+			technology '[Java, Spring Boot, SQL]'
 		}
 		
 		Database = SQLDatabase 'Database' {
@@ -93,12 +153,21 @@ model {
 			}
 		}
 			
-		APIController -> TestSimulationHandler 'uses'
-		TestSimulationHandler -> Database 'CRUD'
-		TestSimulationHandler -> OutboundController 'uses'
-		TestSimulationHandler -> InboundController 'uses'
+
+		TestSimulationHandler -> RepositoryHandler 'Uses'
+		TestSimulationHandler -> WMSMQPublisher 'Uses'
+		WMSMQSubscriber -> TestSimulationHandler 'Uses'
 		
-		WMSConnectorService.IntegrationAdapter.IntegrationMQController -> WMSConnectorService.WMSConnectorServiceMessageQueue 'publish / subscribe'	{
+		APIController -> TestSimulationHandler 'Uses'
+
+		postmanAPIClient -> APIController
+
+		RepositoryHandler -> Database 'CRUD'
+
+		WMSMQSubscriber -> WMSConnectorServiceMessageQueue 'subscribes'	{
+			technology 'MQTT'
+		}
+		WMSMQPublisher -> WMSConnectorServiceMessageQueue 'publishes'		{
 			technology 'MQTT'
 		}
 	}

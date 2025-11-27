@@ -16,13 +16,38 @@ model {
 			Responsible for the direct communication with the WMS system.
 			
 			***REST API over https***
-
-
+			
+			Link to deployment information [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
 		icon ../../local_icons/microservice.png
+	}	
+		
+	WMSConnectorServiceMessageQueue = MessageQueueRabbit 'WMS Connector Message Queue' {
+		summary 'Handling internal transport of WMS messages'
+		description '''
+			An internal message queue is implemented to cater for changing traffic during peak periods.
+			The message queue provides loose coupling and high availability.
+			'''
 	}
 	
-	WMSConnectorService -> daoMessageQueue 'Publish/Subscribe' {
-		technology 'MQTT'
+	WMSQATestSimulator = softwaresystem 'WMS QA Test Simulator' {
+		summary 'Producing test data to use for QA testing of WMS integration'
+		description '''
+			Using test data that is extracted from legacy system, to produce test data for the WMS system.
+			The format following the format that will be provided by the WMS Connector backend, when that is being
+			fully developed.
+			It is communicating over the same message queue, making it possible to develop the WMS Connector Backend in parallel
+			and without need for changing the Beumer Connector Gateway.
+			'''
+			technology '[Java, Spring Boot]'
+		icon ../../local_icons/utility.png
+	}
+	
+	postmanAPIClient = externalSoftwaresystem 'Postman API Client'	{
+		summary 'Controlling QA Test Simulator'
+		description '''
+		- Used to change settings
+		'''
+		icon tech:postman
 	}
 }

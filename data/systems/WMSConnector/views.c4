@@ -2,7 +2,9 @@ views {
 	view WMSConnectorServiceContext of WMSConnectorService {
 		title 'WMS Connector Service / Context'
 		include WMSConnectorService,
-				daoMessageQueue
+				daoMessageQueue,
+				WMSConnectorServiceMessageQueue,
+				WMSQATestSimulator
 	}
 
 	view WMSConnectorServiceContainer of WMSConnectorService {
@@ -11,10 +13,10 @@ views {
 			This diagram shows the relations between components in the application.
 			'
 		include *,
-				daoMessageQueue
+				WMSQATestSimulator
 	}
 	
-	view IntegrationAdapter of WMSConnectorService.IntegrationAdapter {
+	view IntegrationAdapterComponent of WMSConnectorService.WMSFormatAdapter {
 		title 'WMS Connector Service / Component / Integration Adapter '
 		description '
 			This diagram shows the relations between components in the application.
@@ -22,7 +24,7 @@ views {
 		include *
 	}
 	
-	view WMSIntegrationGateway of WMSConnectorService.WMSIntegrationGateway {
+	view WMSIntegrationGatewayComponent of WMSConnectorService.WMSIntegrationGateway {
 		title 'WMS Connector Service / Component / WMS Integration Gateway'
 		description '
 			This diagram shows the relations between components in the application.
@@ -30,7 +32,7 @@ views {
 		include *
 	}
 	
-	view WMSQATestSimulator of WMSConnectorService.WMSQATestSimulator {
+	view WMSQATestSimulatorComponent of WMSQATestSimulator {
 		title 'WMS Connector Service / Component / WMS QA Test Simulator'
 		description '
 			This diagram shows the relations between components in the application.
