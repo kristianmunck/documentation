@@ -3,14 +3,20 @@ model {
 		WMSGateway = container 'WMS Gateway' {
 			summary 'Handling API communication with WMS'
 			description '''
-				Exchanging data with the WMS Format Adapter backend over dedicated message queue.
+				- Exchanging data with the WMS Format Adapter backend over dedicated message queue.
+				- Sending new and changed products to WMS using the Pre Announced API
+				- Receiving events from WMS when products are measured, rejected etc.
 				'''
 			technology '[Java, Spring Boot]'
 		}
 
 		WMSFormatAdapter = container 'WMS Format Adapter' {
-			summary 'Handling mapping to WMS format'
-			description 'Communicate with the WMS Integration backend over dedicated message queue.'
+			summary 'Handling format mapping'
+			description '''
+				- Responsible of mapping messages between the daoOne Product format and the format required by the WMS system's protocol.
+				- Communicate with the WMS Gateway over dedicated WMS message queue.
+				- Communicate product changes over the daoOne message queue.
+				'''
 			technology '[Java, Spring Boot]'
 		}		
 	}

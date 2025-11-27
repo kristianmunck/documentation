@@ -3,19 +3,18 @@ model {
 		#microservice
 		summary 'Handling WMS integration'
 		description '''		
-			### Generic Microservice
-			The WMS Connector Service is a generic microservice capable
-			of handling integration with any kind of WMS system.			
+			Responsible for handling integration between daoOne and WMS systems.
+			#### Consisting of two parts
+			##### WMS Format Adapter
+			- Communicating new and changed Products between daoOne and WMS systems.
+			- Handling mapping between daoOne Product message and information required by the WMS system.
 			
-			#### Two main components:
-			###### WMS Integration Adapter: 
-			Responsible for mapping the required details 
-			from messages received from the daoOne Message Queue 
-			into the format required by the WMS system.
-			###### WMS Integration Gateway: 
-			Responsible for the direct communication with the WMS system.
+			##### WMS Gateway
+			- Handling direct communication with the WMS system
 			
-			***REST API over https***
+			##### Loose coupling ensuring high availability
+			WMS Format Adapter and WMS Connector communicates over a dedicated message queue.
+			The reason for choosing a queue for communication is to cater for high load during peak periods such as Black Friday.
 			
 			Link to deployment information [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
@@ -23,30 +22,27 @@ model {
 	}	
 		
 	WMSConnectorServiceMessageQueue = MessageQueueRabbit 'WMS Connector Message Queue' {
-		summary 'Handling internal transport of WMS messages'
+		summary 'Transports WMS messages in WMS Connector Service'
 		description '''
-			An internal message queue is implemented to cater for changing traffic during peak periods.
+			A dedicated message queue is implemented to cater for changing traffic during peak periods.
 			The message queue provides loose coupling and high availability.
 			'''
 	}
 	
 	WMSQATestSimulator = softwaresystem 'WMS QA Test Simulator' {
-		summary 'Producing test data to use for QA testing of WMS integration'
+		summary 'Utility Service for QA test of WMS integration'
 		description '''
-			Using test data that is extracted from legacy system, to produce test data for the WMS system.
-			The format following the format that will be provided by the WMS Connector backend, when that is being
-			fully developed.
-			It is communicating over the same message queue, making it possible to develop the WMS Connector Backend in parallel
-			and without need for changing the Beumer Connector Gateway.
+			Using test data from legacy system to handle QA test.
+			The service provides an API that is used to change settings e.g. throughput and upload test data.
 			'''
-			technology '[Java, Spring Boot]'
+			technology '[Java, Spring Boot, MQTT]'
 		icon ../../local_icons/utility.png
 	}
 	
 	postmanAPIClient = externalSoftwaresystem 'Postman API Client'	{
 		summary 'Controlling QA Test Simulator'
 		description '''
-		- Used to change settings
+		- Used to change settings and upload test data.
 		'''
 		icon tech:postman
 	}
