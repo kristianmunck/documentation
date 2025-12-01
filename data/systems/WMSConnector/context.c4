@@ -3,8 +3,8 @@ model {
 		#microservice
 		summary 'Handling WMS integration'
 		description '''		
-			Responsible for handling integration between daoOne and WMS systems.
-			#### Consisting of two parts
+			#### Consisting of two parts:
+			---
 			##### WMS Format Adapter
 			- Communicating new and changed Products between daoOne and WMS systems.
 			- Handling mapping between daoOne Product message and information required by the WMS system.
@@ -16,7 +16,7 @@ model {
 			WMS Format Adapter and WMS Connector communicates over a dedicated message queue.
 			The reason for choosing a queue for communication is to cater for high load during peak periods such as Black Friday.
 			
-			Link to deployment information [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
+			Deployment information: [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
 		icon ../../local_icons/microservice.png
 	}	
@@ -33,6 +33,7 @@ model {
 		summary 'Utility Service for QA test of WMS integration'
 		description '''
 			Using test data from legacy system to handle QA test.
+			
 			The service provides an API that is used to change settings e.g. throughput and upload test data.
 			'''
 			technology '[Java, Spring Boot, MQTT]'
@@ -42,7 +43,7 @@ model {
 	postmanAPIClient = externalSoftwaresystem 'Postman API Client'	{
 		summary 'Controlling QA Test Simulator'
 		description '''
-		- Used to change settings and upload test data.
+		Used to change settings and upload test data.
 		'''
 		icon tech:postman
 	}

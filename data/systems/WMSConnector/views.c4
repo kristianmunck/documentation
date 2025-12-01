@@ -4,7 +4,8 @@ views {
 		include WMSConnectorService,
 				daoMessageQueue,
 				WMSConnectorServiceMessageQueue,
-				WMSQATestSimulator
+				WMSQATestSimulator,
+				beumerWMS
 	}
 
 	view WMSConnectorServiceContainer of WMSConnectorService {
