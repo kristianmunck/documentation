@@ -13,9 +13,13 @@ model {
 		WMSFormatAdapter = container 'WMS Format Adapter' {
 			summary 'Handling format mapping'
 			description '''
-				- Responsible of mapping messages between the daoOne Product format and the format required by the WMS system's protocol.
-				- Communicate with the WMS Gateway over dedicated WMS message queue.
-				- Communicate product changes over the daoOne message queue.
+				- Responsible for communication with the daoOne backend via the general daoOne Message Queue
+					- Subscribing to new and changed Products
+					- Publishing information about events on the sorter e.g. parcel weighted
+				- Communicating with WMS Gateway via a dedicated message queue
+					- Subscribing to events triggered on the sorter about parcels e.g. parcel weighted
+					- Publishing information about new and changed producs from the dao One backend
+					- Formatting daoOne product format to match WMS interface and vice versa
 				'''
 			technology '[Java, Spring Boot]'
 		}		

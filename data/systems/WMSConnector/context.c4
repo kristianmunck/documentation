@@ -14,14 +14,14 @@ model {
 			
 			##### Loose coupling ensuring high availability
 			WMS Format Adapter and WMS Connector communicates over a dedicated message queue.
-			The reason for choosing a queue for communication is to cater for high load during peak periods such as Black Friday.
+			Choosing a queue for communication caters for high load during peak periods such as Black Friday.
 			
 			Deployment information: [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
 		icon ../../local_icons/microservice.png
 	}	
 		
-	WMSConnectorServiceMessageQueue = MessageQueueRabbit 'WMS Connector Message Queue' {
+	WMSConnectorServiceMessageQueue = RabbitMQ 'WMS Connector Message Queue' {
 		summary 'Transports WMS messages in WMS Connector Service'
 		description '''
 			A dedicated message queue is implemented to cater for changing traffic during peak periods.
