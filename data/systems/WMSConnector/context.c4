@@ -14,7 +14,9 @@ model {
 			
 			##### Loose coupling ensuring high availability
 			WMS Format Adapter and WMS Connector communicates over a dedicated message queue.
-			Choosing a queue for communication caters for high load during peak periods such as Black Friday.
+			
+			Using a queue for communication enabling asyncronous communication and loose coupling.  
+			It caters for high load during peak periods such as Black Friday.
 			
 			Deployment information: [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
