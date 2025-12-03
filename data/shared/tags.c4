@@ -1,0 +1,14 @@
+specification {
+	tag external-system {
+		color #CC33FF
+	}
+	tag microservice {
+		color #0C800C	
+	}
+	tag dao-legacy {
+		color #CC0000
+	}
+	tag utility-service {
+		color #BC5151
+	}
+}

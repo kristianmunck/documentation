@@ -32,6 +32,7 @@ model {
 	}
 	
 	WMSQATestSimulator = softwaresystem 'WMS QA Test Simulator' {
+		#utility-service
 		summary 'Utility Service for QA test of WMS integration'
 		description '''
 			Using test data from legacy system to handle QA test.

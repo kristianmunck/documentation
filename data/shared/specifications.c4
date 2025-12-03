@@ -1,5 +1,5 @@
 specification {
-	color light-sky rgb(135,206,250)
+	color light-sky #87CEFA
 
 	element dao-employee {
 		notation 'Person, dao Employee'
@@ -94,14 +94,5 @@ specification {
 			icon tech:rabbitmq
 		}
 		technology '[Rabbit MQ]'
-	}
-	tag external-system {
-		color #CC33FF
-	}
-	tag microservice {
-		color rgb(0,128,0)
-	}
-	tag dao-legacy {
-		color #CC0000
 	}
 }
