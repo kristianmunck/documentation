@@ -5,10 +5,14 @@ views {
 			This diagram shows the landscape of dao IT Platform.
 		'''
 		
-		include element.tag = #microservice
+		include 
+			element.tag = #microservice,
+			element.tag = #dao-legacy, 
+			daoMessageQueue
+	}
+	view legacy {
+		title 'dao Legacy systems'
 		include element.tag = #dao-legacy
-		
-		include daoMessageQueue
 	}
 
 }
