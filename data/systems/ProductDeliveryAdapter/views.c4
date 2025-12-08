@@ -1,7 +1,18 @@
 views {
 	view PDAContext of ProductDeliveryAdapter {
 		title 'Product Delivery Adapter / Context'
-		include *
+		include 		
+			ProductDeliveryAdapter,
+			ubdFTP,
+			eklFTP
+	}
+
+	view PDAContainer of ProductDeliveryAdapter {
+		title 'Product Delivery Adapter / Container'
+		include
+			*,
+			ubdFTP,
+			eklFTP
 	}
 
 	view PDAComponent of ProductDeliveryAdapter {
