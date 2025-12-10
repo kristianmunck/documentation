@@ -4,7 +4,7 @@ model {
 		description 'Maintains Mapping Rules'
 	}
 
-	SettlementTransactionHandler = softwaresystem 'Finance Settlement Transaction Service' {
+	FinanceSettlementTransactionService = softwaresystem 'Finance Settlement Transaction Service' {
 		#microservice
 		summary 'Consume data sources and provide ERP transaction files'
 		description '''
@@ -91,11 +91,11 @@ model {
 		AccountingEmployee -> SettlementTransactionGatewayFrontend 'Uses'
 		
 			
-		AccountingEmployee -> SettlementTransactionHandler 'Uses'
-		SettlementTransactionHandler -> DiMapsFTP 'Uses'
-		SettlementTransactionHandler -> D365FO 'Uses'
+		AccountingEmployee -> FinanceSettlementTransactionService 'Uses'
+		FinanceSettlementTransactionService -> DiMapsFTP 'Uses'
+		FinanceSettlementTransactionService -> D365FO 'Uses'
 		
-		SettlementTransactionHandler -> daoMessageQueue 'Publish/Subscribe' {
+		FinanceSettlementTransactionService -> daoMessageQueue 'Publish/Subscribe' {
 			technology 'MQTT'
 		}
 		

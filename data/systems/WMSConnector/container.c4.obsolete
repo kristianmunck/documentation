@@ -1,0 +1,28 @@
+model {
+	extend WMSConnectorService {
+		WMSGateway = container 'WMS Gateway' {
+			summary 'Handling API communication with WMS'
+			description '''
+				- Exchanging data with the WMS Format Adapter backend over dedicated message queue.
+				- Sending new and changed products to WMS using the Pre Announced API
+				- Receiving events from WMS when products are measured, rejected etc.
+				'''
+			technology '[Java, Spring Boot]'
+		}
+
+		WMSFormatAdapter = container 'WMS Format Adapter' {
+			summary 'Handling format mapping'
+			description '''
+				- Responsible for communication with the daoOne backend via the general daoOne Message Queue
+					- Subscribing to new and changed Products
+					- Publishing information about events on the sorter e.g. parcel weighted
+				- Communicating with WMS Gateway via a dedicated message queue
+					- Subscribing to events triggered on the sorter about parcels e.g. parcel weighted
+					- Publishing information about new and changed producs from the dao One backend
+					- Formatting daoOne product format to match WMS interface and vice versa
+				'''
+			technology '[Java, Spring Boot]'
+		}		
+	}
+}	
+	

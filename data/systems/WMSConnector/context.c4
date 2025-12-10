@@ -22,14 +22,6 @@ model {
 			'''
 		icon ../../local_icons/microservice.png
 	}	
-		
-	WMSConnectorServiceMessageQueue = RabbitMQ 'WMS Connector Message Queue' {
-		summary 'Transports WMS messages in WMS Connector Service'
-		description '''
-			A dedicated message queue is implemented to cater for changing traffic during peak periods.
-			The message queue provides loose coupling and high availability.
-			'''
-	}
 	
 	WMSQATestSimulator = softwaresystem 'WMS QA Test Simulator' {
 		#utility-service

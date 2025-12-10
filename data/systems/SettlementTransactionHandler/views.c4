@@ -1,21 +1,21 @@
 views {
-	view STHContext of SettlementTransactionHandler {
-		title 'Settlement Transaction Handler / Context'
+	view STHContext of FinanceSettlementTransactionService {
+		title 'Finance Settlement Transaction Service / Context'
 		include
-			SettlementTransactionHandler,
+			FinanceSettlementTransactionService,
 			DiMapsFTP,
 			D365FO
 	}
 	
-	view STHContainer of SettlementTransactionHandler {
-		title 'Settlement Transaction Handler / Container'
+	view STHContainer of FinanceSettlementTransactionService {
+		title 'Finance Settlement Transaction Service / Container'
 		include *
 	}
 	
-	view STHComponent of SettlementTransactionHandler {
-		title 'Settlement Transaction Handler / Component'
+	view STHComponent of FinanceSettlementTransactionService {
+		title 'Finance Settlement Transaction Service / Component'
 		include
-			SettlementTransactionHandler,
+			FinanceSettlementTransactionService,
 			AccountingEmployee,
 			SettlementAggregators,
 			SettlementAggregators.*,
@@ -24,13 +24,13 @@ views {
 			D365FO
 	}
 	
-	view STGWComponent of SettlementTransactionHandler.SettlementTransactionGateway {
-		title 'Settlement Transaction Handler / Settlement Transaction Gateway / Component'
+	view STGWComponent of FinanceSettlementTransactionService.SettlementTransactionGateway {
+		title 'Finance Settlement Transaction Service / Settlement Transaction Gateway / Component'
 		include *
 	}
 	
-	view SAGGRComponent of SettlementTransactionHandler.SettlementAggregators {
-		title 'Settlement Transaction Handler / Settlement Aggregators / Component'
+	view SAGGRComponent of FinanceSettlementTransactionService.SettlementAggregators {
+		title 'Finance Settlement Transaction Service / Settlement Aggregators / Component'
 		include *
 	}
 }
