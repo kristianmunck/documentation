@@ -1,22 +1,13 @@
 views {
-	view WMSConnectorServiceContext of WMSConnectorService {
-		title 'WMS Connector Service / Context'
-		include WMSConnectorService,
+	view DistributionWmsBeumerServiceContext of DistributionWmsBeumerService {
+		title 'Distribution WMS Beumer Service / Context'
+		include DistributionWmsBeumerService,
 				daoMessageQueue,
-				WMSQATestSimulator,
 				beumerWMS
 	}
 		
-	view WMSGatewayComponent of WMSConnectorService{
-		title 'WMS Connector Service / Component / WMS Connector Service'
-		description '
-			This diagram shows the relations between components in the application.
-			'
-		include *
-	}
-	
-	view WMSQATestSimulatorComponent of WMSQATestSimulator {
-		title 'WMS Connector Service / Component / WMS QA Test Simulator'
+	view DistributionWmsBeumerServiceComponent of DistributionWmsBeumerService{
+		title 'Distribution WMS Beumer Service / Component / Distribution WMS Beumer Service'
 		description '
 			This diagram shows the relations between components in the application.
 			'

@@ -1,45 +1,13 @@
 model {
-	WMSConnectorService = softwaresystem 'WMS Connector Service' {
+	DistributionWmsBeumerService = softwaresystem 'Distribution WMS Beumer Service' {
 		#microservice
 		summary 'Handling WMS integration'
 		description '''		
-			#### Consisting of two parts:
-			---
-			##### WMS Format Adapter
-			- Communicating new and changed Products between daoOne and WMS systems.
-			- Handling mapping between daoOne Product message and information required by the WMS system.
+			- Communicating new and changed Products between dao backend services and Beumer WMS systems.
+			- Handling mapping between dao Product message Object and information required by the WMS system.
 			
-			##### WMS Gateway
-			- Handling direct communication with the WMS system
-			
-			##### Loose coupling ensuring high availability
-			WMS Format Adapter and WMS Connector communicates over a dedicated message queue.
-			
-			Using a queue for communication enabling asyncronous communication and loose coupling.  
-			It caters for high load during peak periods such as Black Friday.
-			
-			Deployment information: [daoOne - Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
+			Deployment information: [Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
 		icon ../../local_icons/microservice.png
 	}	
-	
-	WMSQATestSimulator = softwaresystem 'WMS QA Test Simulator' {
-		#utility-service
-		summary 'Utility Service for QA test of WMS integration'
-		description '''
-			Using test data from legacy system to handle QA test.
-			
-			The service provides an API that is used to change settings e.g. throughput and upload test data.
-			'''
-			technology '[Java, Spring Boot, MQTT]'
-		icon ../../local_icons/utility.png
-	}
-	
-	postmanAPIClient = externalSoftwaresystem 'Postman API Client'	{
-		summary 'Controlling QA Test Simulator'
-		description '''
-		Used to change settings and upload test data.
-		'''
-		icon tech:postman
-	}
 }
