@@ -1,0 +1,17 @@
+model {
+	EventLog = softwaresystem 'Event Log' {
+		#microservice
+		summary 'Captures all triggered events.'
+		description '''
+			All event messages are logged on a specific product/delivery.
+			A front-end provides an overview with detailed information that can be
+			used by Customer Support and others to track the full lifecycle from
+			an order being created to the final settlement.
+			'''
+		icon ../../local_icons/microservice.png
+	}
+	
+	EventLog -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'MQTT'
+	}
+}
