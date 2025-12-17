@@ -1,5 +1,5 @@
 model {
-	DistributionWmsBeumerService = softwaresystem 'Distribution WMS Beumer Service' {
+	DistributionWMSAdapterService = softwaresystem 'Distribution WMS Beumer Service' {
 		#microservice
 		summary 'Handling WMS integration'
 		description '''		

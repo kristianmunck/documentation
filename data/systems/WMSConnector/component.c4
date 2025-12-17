@@ -1,6 +1,6 @@
 model {
-// Distribution Wms Beumer Service
-	extend DistributionWmsBeumerService {
+// Distribution WMS Adapter Service
+	extend DistributionWMSAdapterService {
 		Orchestrator = component 'Orchestrator' {
 			description 'Orchestrating mapping and transport of item messages'
 			technology '[Java, Spring Boot]'

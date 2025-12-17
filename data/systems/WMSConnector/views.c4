@@ -1,13 +1,13 @@
 views {
-	view DistributionWmsBeumerServiceContext of DistributionWmsBeumerService {
-		title 'Distribution WMS Beumer Service / Context'
-		include DistributionWmsBeumerService,
+	view DistributionWMSAdapterServiceContext of DistributionWMSAdapterService {
+		title 'Distribution WMS Adapter Service / Context'
+		include DistributionWMSAdapterService,
 				daoMessageQueue,
 				beumerWMS
 	}
 		
-	view DistributionWmsBeumerServiceComponent of DistributionWmsBeumerService{
-		title 'Distribution WMS Beumer Service / Component / Distribution WMS Beumer Service'
+	view DistributionWMSAdapterServiceComponent of DistributionWMSAdapterService{
+		title 'Distribution WMS Adapter Service / Component'
 		description '
 			This diagram shows the relations between components in the application.
 			'
