@@ -1,0 +1,13 @@
+model {
+	DistributionWarehouseIntegrationService = softwaresystem 'Distribution Warehouse Integration Service' {
+		#microservice
+		summary 'Handling WMS integration'
+		description '''		
+			- Communicating new and changed Products between dao backend services and Beumer Warehouse Management System.
+			- Handling mapping between dao Product message Object and information required by the WMS system.
+			
+			Deployment information: [Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
+			'''
+		icon ../../local_icons/microservice.png
+	}	
+}

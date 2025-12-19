@@ -1,0 +1,64 @@
+model {
+	extend DistributionWarehouseIntegrationService {
+		Orchestrator = component 'Orchestrator' {
+			description 'Orchestrating mapping and transport of item messages'
+			technology '[Java, Spring Boot]'
+		}
+		
+		daoMQConsumer = component 'dao MQ Consumer' {
+			description 'Consuming product event messages from the dao Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}	
+		
+		daoMQProducer = component 'dao MQ Producer' {
+			description 'Producing item event messages to the dao Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}		
+		
+		WMSToDaoAdapter = component 'WMS To dao Adapter'	{
+			description 'Responsible for mapping WMS Format to daoOne JSON objects'
+			technology '[Java, Spring Boot]'
+		}
+		
+		DaoToWMSAdapter = component 'dao To WMS Adapter'	{
+			description 'Responsible for mapping daoOne Format to WMS JSON objects'
+			technology '[Java, Spring Boot]'
+		}
+		
+		APIController = component 'API Controller' {
+			summary 'Receiving inbound API calls from Beumer WMS'
+			description '''5
+				#### End-points:
+			'''
+			technology '[Java, Spring Boot, REST]'
+		}
+		
+		PreAnnounceAPIClient = component 'Pre Announce API Client' {
+			description 'Calling Beumer WMS Pre Announce API'
+			technology '[Java, Spring Boot, REST]'
+		}
+		
+		APIController -> Orchestrator	'Uses'
+		Orchestrator -> PreAnnounceAPIClient	'Uses'
+		daoMQConsumer -> Orchestrator 'Uses'
+		Orchestrator -> daoMQProducer 'Uses'
+		
+		Orchestrator -> WMSToDaoAdapter	'Uses'
+		Orchestrator -> DaoToWMSAdapter	'Uses'
+
+		daoMQConsumer -> daoMessageQueue 'subscribes'	{
+			technology 'MQTT'
+		}
+		daoMQProducer -> daoMessageQueue 'publishes'		{
+			technology 'MQTT'
+		}
+		beumerWMS -> APIController 'Calling dao API with updates'{
+			technology 'REST / https'
+		}		
+		PreAnnounceAPIClient -> beumerWMS 'Calling PreAnnounce API'{
+			technology 'REST / https'
+		}
+	}
+}
+		
+	
