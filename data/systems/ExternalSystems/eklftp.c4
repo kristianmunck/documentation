@@ -1,6 +1,7 @@
 model {
 	eklFTP = externalSoftwaresystem  'EKL FTP Server' {
 		#external-system
+		summary 'FTP server hosted at Embrace'
 		description 'EKL is using data from dao to provide its services. Dao is Customer to Embrace delivering EKL.'
 	}
 }

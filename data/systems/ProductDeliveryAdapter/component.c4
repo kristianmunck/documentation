@@ -2,7 +2,7 @@ model {
 	extend ProductDeliveryAdapter	{
 		distCtrl  = component 'Distribution Controller (Orchestrator)' {
 			description 'Handling data flow between adapters and handlers.'
-			technology 'Spring Boot, Spring MVC, Spring Scheduling'
+			technology '[Spring Boot, Spring MVC, Spring Scheduling]'
 			
 			link /UMLdiagrams/diagram.html
 		}

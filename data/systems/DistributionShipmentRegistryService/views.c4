@@ -1,0 +1,29 @@
+views {
+	view DistributionShipmentRegistryServiceContext of DistributionShipmentRegistryService {
+		title 'Distribution Shipment Registry Service / Context'
+		include DistributionShipmentRegistryService,
+				daoMessageQueue
+	}
+		
+	view DistributionShipmentRegistryServiceContainer of DistributionShipmentRegistryService {
+		title 'Distribution Shipment Registry Service / Container'
+		include DistributionShipmentRegistryService,
+				DistributionShipmentRegistryService.*,
+				daoMessageQueue
+	}
+	
+	view eventGateway of DistributionShipmentRegistryService.eventGateway {
+		title 'Distribution Shipment Registry Service / Component / Event Gateway'
+		include *
+	}
+	
+	view product of DistributionShipmentRegistryService.product {
+		title 'Distribution Shipment Registry Service / Component / Product'
+		include *
+	}
+	
+	view shipment of DistributionShipmentRegistryService.shipment {
+		title 'Distribution Shipment Registry Service / Component / Shipment'
+		include *
+	}
+}

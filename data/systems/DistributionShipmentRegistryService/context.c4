@@ -1,0 +1,20 @@
+model {
+	DistributionShipmentRegistryService = softwaresystem 'Distribution Shipment Registry Service' {
+		#microservice
+		summary 'Maintains and distribute changes to shipment products'
+		description '''		
+			- Creates and updates shipment products*
+			- Listens to related events from i.e. WMS integration and updates product accordingly
+			- Keeps updated history of shipment products and acts as single point of truth
+			- Provides API's that can be used by daoOne apps to get information about shipment products
+			
+			* Shipment products covers all types of products dao delivers - Parcels, Letters, Newspapers
+			
+			Deployment information: [Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
+			'''
+		icon ../../local_icons/microservice.png
+		
+		
+		DistributionShipmentRegistryService -> daoMessageQueue
+	}	
+}

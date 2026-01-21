@@ -1,0 +1,45 @@
+model {
+	extend DistributionShipmentRegistryService.eventGateway {
+		productAdapter = component 'Product Adapter' {
+			description 'Handling mapping of Product objects'
+			technology '[Java, Spring Boot]'
+		}
+		
+		shipmentMapper = component 'Shipment Adapter' {
+			description 'Handling mapping of Shipment objects'
+			technology '[Java, Spring Boot]'
+		}
+		
+		gatewayController = component 'Gateway Controller' {
+			description 'Orchestrating service actions'
+			technology '[Java, Spring Boot]'
+		}
+		
+		daoMQConsumer = component 'dao MQ Consumer' {
+		}
+		
+		daoMQProducer = component 'dao MQ Producer' {
+		} 
+		
+		internalBrokerConsumer = component 'Internal Broker Consumer' {
+		}
+		
+//		internalBrokerConsumer -> internalEventBroker 'subscribes' {
+//			technology 'MQTT'
+//		}
+		 
+		
+		daoMQConsumer -> daoMessageQueue 'subscribes'	{
+			technology 'MQTT'
+		}
+
+		daoMQProducer -> daoMessageQueue 'publishes'		{
+			technology 'MQTT'
+		}
+		
+	}
+	extend DistributionShipmentRegistryService.product {
+	}
+}
+		
+	
