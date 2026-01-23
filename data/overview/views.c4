@@ -6,6 +6,7 @@ views {
 		'''
 		
 		include 
+			element.tag = #dao-system,
 			element.tag = #microservice,
 			element.tag = #dao-legacy, 
 			daoMessageQueue
@@ -13,6 +14,13 @@ views {
 	view legacy {
 		title 'dao Legacy systems'
 		include element.tag = #dao-legacy
+	}
+	view underConstruction {
+		title 'Under Construction'
+		description 'This diagram shows dao systems and services in building phase'
+		
+		include 
+			element.tag = #under-construction
 	}
 
 }

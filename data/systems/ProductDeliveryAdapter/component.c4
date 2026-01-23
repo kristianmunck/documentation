@@ -47,7 +47,7 @@ model {
 		  technology 'Spring Data JPA, PostgreSQL'
 		}
 		
-		postgresDB = SQLDatabase 'dao PostgresSQL DB' {
+		postgresDB = PostgreSQLDatabase 'dao PostgresSQL DB' {
 		  description 'Database containing data required for dao Consumer Data Distribution System.'
 		}
 		

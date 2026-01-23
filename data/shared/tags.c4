@@ -11,4 +11,5 @@ specification {
 	tag under-construction {
 		color #66350F
 	}
+	tag dao-system
 }

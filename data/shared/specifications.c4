@@ -71,7 +71,7 @@ specification {
 			icon ./mariadb.svg
 		}
 	}
-	element SQLDatabase {
+	element PostgreSQLDatabase {
 		style {
 			shape storage
 			icon tech:postgresql
