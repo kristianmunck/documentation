@@ -1,6 +1,7 @@
 model {
 	ConsignmentNote = softwaresystem 'Consignment Note' {
 		#microservice
+		#under-construction
 		description 'Provides master data for a specific product delivery.'
 		icon ../../local_icons/microservice.png
 	}

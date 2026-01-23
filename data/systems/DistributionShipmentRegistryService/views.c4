@@ -14,16 +14,22 @@ views {
 	
 	view eventGateway of DistributionShipmentRegistryService.eventGateway {
 		title 'Distribution Shipment Registry Service / Component / Event Gateway'
-		include *
+		include *,
+				DistributionShipmentRegistryService,
+				DistributionShipmentRegistryService.*
 	}
 	
 	view product of DistributionShipmentRegistryService.product {
 		title 'Distribution Shipment Registry Service / Component / Product'
-		include *
+		include *,
+				DistributionShipmentRegistryService,
+				DistributionShipmentRegistryService.*
 	}
 	
 	view shipment of DistributionShipmentRegistryService.shipment {
 		title 'Distribution Shipment Registry Service / Component / Shipment'
-		include *
+		include *,
+				DistributionShipmentRegistryService,
+				DistributionShipmentRegistryService.*
 	}
 }

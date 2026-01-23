@@ -1,6 +1,7 @@
 model {
 	DistributionShipmentRegistryService = softwaresystem 'Distribution Shipment Registry Service' {
 		#microservice
+		#under-construction
 		summary 'Maintains and distribute changes to shipment products'
 		description '''		
 			- Creates and updates shipment products*
@@ -13,8 +14,5 @@ model {
 			Deployment information: [Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''
 		icon ../../local_icons/microservice.png
-		
-		
-		DistributionShipmentRegistryService -> daoMessageQueue
 	}	
 }

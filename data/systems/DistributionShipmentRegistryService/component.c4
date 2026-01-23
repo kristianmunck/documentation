@@ -1,45 +1,75 @@
 model {
-	extend DistributionShipmentRegistryService.eventGateway {
-		productAdapter = component 'Product Adapter' {
-			description 'Handling mapping of Product objects'
-			technology '[Java, Spring Boot]'
+	extend DistributionShipmentRegistryService.eventGateway {		
+		inboundSubscriber = component 'Inbound Subscriber' {
+			summary 'Consuming events from dao MQ'
+			description '''
+				**Responsibility:** 
+				
+				Consumes messages from DAO MQ topics/queues (e.g., product_created, product_updated, shipment_created, wms.product.label_replaced).
+				
+				**Requirements:** 
+				- At‑least‑once consumption
+				- consumer groups
+				- partition key by productId/shipmentId
+				- backoff/retry
+				- DLQ
+			'''
+			technology '[Java, Spring Boot, AMQP]'
 		}
 		
-		shipmentMapper = component 'Shipment Adapter' {
-			description 'Handling mapping of Shipment objects'
-			technology '[Java, Spring Boot]'
+		eventRouter = component 'Event Router' {
+			summary 'Deserializes message and routes to downstream'
+			description '''
+			**Responsibility:**
+			Deserializes incoming message from Inbound Subscriber into JSON object and routes to corresponding downstream publisher.
+			
+			**Requirements:**
+			- eventType startsWith ("product_") -> route(Product)
+			- eventType startsWith ("shipment_") -> route(Shipment)
+			'''
+			technology '[Java, Spring Boot, JSON]'
+		}	
+		
+		shipmentDownstreamPublisher = component 'Shipment Downstream Publisher' {
+			summary 'Publishes normalized Shipment state events'
+			description '''
+			**Responsibilities:**
+			- Connect to internal domain topics e.g. domain.shipment-state
+			- Connect to Event Broker for shipment events
+			- Handle retries, backoff, DLQ-binding for shipment streams
+			- Enforce schema registry compatibility for shipment evetn schemas
+			'''
 		}
 		
-		gatewayController = component 'Gateway Controller' {
-			description 'Orchestrating service actions'
-			technology '[Java, Spring Boot]'
+		productDownstreamPublisher = component 'Product Downstream Publisher' {
+			summary 'Publishes normalized Product state events'
+			description '''
+			**Responsibilities:**
+			- Connect to internal domain topics e.g. domain.product-state
+			- Connect to Event Broker for product events
+			- Handle retries, backoff, DLQ-binding for product streams
+			- Enforce schema registry compatibility for product event schemas
+			'''
 		}
 		
-		daoMQConsumer = component 'dao MQ Consumer' {
-		}
+		eventRouter -> shipmentDownstreamPublisher
+		eventRouter -> productDownstreamPublisher
 		
-		daoMQProducer = component 'dao MQ Producer' {
-		} 
 		
-		internalBrokerConsumer = component 'Internal Broker Consumer' {
-		}
-		
-//		internalBrokerConsumer -> internalEventBroker 'subscribes' {
-//			technology 'MQTT'
-//		}
 		 
 		
-		daoMQConsumer -> daoMessageQueue 'subscribes'	{
+		inboundSubscriber -> daoMessageQueue 'subscribes'	{
 			technology 'MQTT'
 		}
-
-		daoMQProducer -> daoMessageQueue 'publishes'		{
-			technology 'MQTT'
-		}
+		
+//		eventBrokerConsumer -> DistributionShipmentRegistryService.EventBroker 'subscribes' {
+//			technology 'MQTT'	
+//		}
 		
 	}
 	extend DistributionShipmentRegistryService.product {
 	}
+
 }
 		
 	

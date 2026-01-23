@@ -8,7 +8,7 @@ specification {
 	tag dao-legacy {
 		color #CC0000
 	}
-	tag utility-service {
-		color #BC5151
+	tag under-construction {
+		color #66350F
 	}
 }

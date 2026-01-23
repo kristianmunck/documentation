@@ -1,6 +1,7 @@
 model {
 	DistributionWarehouseIntegrationService = softwaresystem 'Distribution Warehouse Integration Service' {
 		#microservice
+		#under-construction
 		summary 'Handling WMS integration'
 		description '''		
 			- Communicating new and changed Products between dao backend services and Beumer Warehouse Management System.

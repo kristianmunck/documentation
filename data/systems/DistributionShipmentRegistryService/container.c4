@@ -52,19 +52,15 @@ model {
 			'''
 		}
 		
-		internalEventBroker = RabbitMQ 'Internal Event Broker' {
-			description 'Handling internal domain events'
+		EventBroker = RabbitMQ 'Event Broker' {
+			description 'Distributing internal domain events'
+		}
+		
+		database = NoSQLDatabase 'No SQL Database' {
 		}
 
-		eventGateway -> internalEventBroker 'publish/subscribe'
-		product -> internalEventBroker 'publishes/subscribes'
-		shipment -> internalEventBroker 'publishes/subscribes'
-		shipmentEvents -> internalEventBroker 'subscribes'
-				
-		eventGateway -> daoMessageQueue 'publishes/subscribes'
-		
-		gatewayController -> internalEventBroker 'Publishes/Subscribes' {
-			technology 'MQTT'
-		}
+		product -> EventBroker 'publishes/subscribes'
+		shipment -> EventBroker 'publishes/subscribes'
+		shipmentEvents -> EventBroker 'subscribes'
 	}
 }
