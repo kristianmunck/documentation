@@ -3,6 +3,7 @@ model {
 	UserManagementSystem = softwaresystem "User Management System" {
 		#dao-system
 		description 'skriv noget her'
+		icon:../../local_icons/application.png
 	}
 	
 	DaoEmployee = dao-employee {
