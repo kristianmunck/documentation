@@ -1,5 +1,5 @@
 model {
-	extend SettlementTransactionGateway {
+	extend FinanceSettlementProcessingService.SettlementTransactionGateway {
 		InboundTransactionHandler = component 'Inbound Transaction Handler' {
 				description 'Handling incoming transaction data and mapping to the format required by ERP system.'
 				technology '[Java Spring Boot]'

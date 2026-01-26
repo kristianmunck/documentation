@@ -4,6 +4,11 @@ views {
 		include *
 	}
 	
+	view UMAContainer of UserManagementSystem {
+		title 'User Management System / Context'
+		include *
+	}
+	
 	view UMAComponent of UserManagementSystemBoundary {
 		title 'User Management System / Component'
 		include

@@ -9,28 +9,19 @@ model {
 				technology '[Java Spring Boot]'	
 		}
 		
-		SettlementTransactionGateway = container 'Settlement Transaction Gateway' {
-			summary 'Central unit in Finance Settlement Processing Service.'
-			description '''
-				- Mapping business rules and data.			
-				- Delivering transaction objects to ERP.
-			'''
-			technology '[Java Spring Boot]'	
-		}
-		
-		SettlementAggregators = container 'Settlement Aggregators' {
-				description 'Taking care of collecting data from data sources. Transforming data into format required by the Settlement Transaction Gateway.'
-				technology '[Java Spring Boot]'
-				
-				KundemaerkeSettlementAggregator = component 'Kundemærke Settlement Aggregator' {
-				description 'Read files from DiMaps FTP containing Kundemærke transaction - Transaction Type 74.'
-				technology '[Java Spring Boot, FTP]'
-				
-				KundemaerkeSettlementAggregator -> DiMapsFTP 'Reading Kundemaerke transaction files' {
-					technology 'FTP'
-				}
-			}
-		}
+//		SettlementAggregators = container 'Settlement Aggregators' {
+//				description 'Taking care of collecting data from data sources. Transforming data into format required by the Settlement Transaction Gateway.'
+//				technology '[Java Spring Boot]'
+//				
+//				KundemaerkeSettlementAggregator = component 'Kundemærke Settlement Aggregator' {
+//				description 'Read files from DiMaps FTP containing Kundemærke transaction - Transaction Type 74.'
+//				technology '[Java Spring Boot, FTP]'
+//				
+//				KundemaerkeSettlementAggregator -> DiMapsFTP 'Reading Kundemaerke transaction files' {
+//					technology 'FTP'
+//				}
+//			}
+//		}
 		
 		SettlementTransactionGatewayFrontend = cosmos-ui 'Settlement Transaction Gateway Frontend' {
 			description 'Frontend used by dao Employees to maintain mapping rules for Transaction Types.'

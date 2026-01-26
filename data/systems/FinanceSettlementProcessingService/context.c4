@@ -1,8 +1,8 @@
-model {
+model {	
 	AccountingEmployee = dao-employee 'Accounting Employee' {
 		description 'Maintains Mapping Rules'
 	}
-
+	
 	FinanceSettlementProcessingService = softwaresystem 'Finance Settlement Processing Service' {
 		#microservice
 		#under-construction
