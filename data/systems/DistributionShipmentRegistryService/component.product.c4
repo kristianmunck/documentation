@@ -1,0 +1,31 @@
+model {
+	extend DistributionShipmentRegistryService.product {		
+		inboundSubscriber = component 'Inbound Subscriber' {
+			summary 'Consuming events from Event Broker'
+			description '''
+				**Responsibility:** 
+				
+				Consumes messages from Event Broker concerning the Product entity.
+				
+				**Requirements:** 
+				- At‑least‑once consumption
+				- consumer groups
+				- partition key by productId
+				- backoff/retry
+				- DLQ
+			'''
+			technology '[Java, Spring Boot, AMQP]'
+		}
+		
+		repoHndl = component 'Repository Handler' {
+		  description 'Responsible for managing database connections and performing read/write operations.'
+		  technology '[Spring Data JPA, JSON]'
+		}
+		
+		repoHndl -> DistributionShipmentRegistryService.database 'read/write' {
+			technology '?'
+		}
+	}
+}
+		
+	

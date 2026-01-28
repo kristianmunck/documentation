@@ -54,22 +54,13 @@ model {
 		
 		eventRouter -> shipmentDownstreamPublisher
 		eventRouter -> productDownstreamPublisher
-		
-		
-		 
-		
+				
 		inboundSubscriber -> daoMessageQueue 'subscribes'	{
 			technology 'MQTT'
 		}
-		
-//		eventBrokerConsumer -> DistributionShipmentRegistryService.EventBroker 'subscribes' {
-//			technology 'MQTT'	
-//		}
-		
-	}
-	extend DistributionShipmentRegistryService.product {
-	}
 
+		
+	}
 }
 		
 	

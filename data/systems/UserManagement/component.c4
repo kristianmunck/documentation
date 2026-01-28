@@ -1,4 +1,5 @@
 model {
+	extend UserManagementSystem.UserManagementSystemBoundary {
 	distCtrl  = component 'Distribution Controller (Orchestrator)' {
 		description 'Handling data flow between adapters and handlers.'
 		technology 'Spring Boot, Spring MVC, Spring Scheduling'
@@ -65,4 +66,5 @@ model {
 	
 	ftpConnector -> ubdFTP 'Fetches UBD files'
 	ftpConnector -> eklFTP 'Posts EKL Service files'
+}
 }

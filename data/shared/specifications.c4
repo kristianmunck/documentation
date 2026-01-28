@@ -17,6 +17,9 @@ specification {
 	}
 	element softwaresystem {
 		notation 'Software System'
+		style {
+			color primary
+		}
 	}
 	element softwaresystemBoundary {
 		notation 'Software System'
@@ -43,9 +46,9 @@ specification {
 			color light-sky
 		}
 	}
-	element cosmos-ui {
-		notation 'Web UI, Cosmos'
-		technology 'Svelte'
+	element daoone-ui {
+		notation 'Web UI, dao One'
+		technology '[Svelte]'
 		style {
 			shape browser
 		}
@@ -69,6 +72,7 @@ specification {
 		style {
 			shape storage
 			icon ./mariadb.svg
+			color secondary
 		}
 	}
 	element PostgreSQLDatabase {
@@ -80,17 +84,20 @@ specification {
 	element NoSQLDatabase {
 		style {
 			shape storage
+			color secondary
 			icon tech:mongodb
 		}
 	}
 	element AzureBlobStorage {
 		style {
 			shape storage
+			color secondary
 		}
 	}
 	element RabbitMQ {
 		style {
 			shape queue
+			color secondary
 			icon tech:rabbitmq
 		}
 		technology '[Rabbit MQ]'

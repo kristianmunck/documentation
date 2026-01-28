@@ -23,7 +23,7 @@ model {
 //			}
 //		}
 		
-		SettlementTransactionGatewayFrontend = cosmos-ui 'Settlement Transaction Gateway Frontend' {
+		SettlementTransactionGatewayFrontend = daoone-ui 'Settlement Transaction Gateway Frontend' {
 			description 'Frontend used by dao Employees to maintain mapping rules for Transaction Types.'
 		}
 		
