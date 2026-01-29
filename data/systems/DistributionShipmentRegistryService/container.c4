@@ -11,7 +11,7 @@ model {
 			'''
 		}
 		
-		product = container 'Product' {
+		productService = container 'Product Service' {
 			summary 'Handling Product information'
 			description '''
 			**Responsible for:**
@@ -52,15 +52,15 @@ model {
 			'''
 		}
 		
-		EventBroker = RabbitMQ 'Event Broker' {
+		eventBroker = RabbitMQ 'Event Broker' {
 			description 'Distributing internal domain events'
 		}
 		
 		database = NoSQLDatabase 'No SQL Database' {
 		}
 
-		product -> EventBroker 'publishes/subscribes'
-		shipment -> EventBroker 'publishes/subscribes'
-		shipmentEvents -> EventBroker 'subscribes'
+		productService -> eventBroker 'publishes/subscribes'
+		shipment -> eventBroker 'publishes/subscribes'
+		shipmentEvents -> eventBroker 'subscribes'
 	}
 }

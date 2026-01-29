@@ -1,64 +1,57 @@
 model {
 	extend DistributionShipmentRegistryService.eventGateway {		
-		inboundSubscriber = component 'Inbound Subscriber' {
-			summary 'Consuming events from dao MQ'
+		daoMQConsumer = component 'daoMQConsumer'	{
+			summary 'Subscribing to ShipmentDocument'
 			description '''
-				**Responsibility:** 
-				
-				Consumes messages from DAO MQ topics/queues (e.g., product_created, product_updated, shipment_created, wms.product.label_replaced).
-				
-				**Requirements:** 
-				- At‑least‑once consumption
-				- consumer groups
-				- partition key by productId/shipmentId
-				- backoff/retry
-				- DLQ
+				Unified AMQP client for inbound subscription of canonical ShipmentDocuments. 
+				Manages connection, prefetch, manual ACK/NACK, retries, and DLQ.
 			'''
-			technology '[Java, Spring Boot, AMQP]'
+			technology '[Java, Spring Boot, RabbitMQ/AMQP]'
+		}
+		
+		daoMQProducer = component 'dao MQ Producer'	{
+			summary 'Publishes ShipmentDocument'
+			description '''
+				Unified AMQP client for outbound publication of canonical ShipmentDocuments. 
+				Manages connection, prefetch, manual ACK/NACK, retries, and DLQ.
+			'''
+			technology '[Java, Spring Boot, RabbitMQ/AMQP]'
+		}
+		
+		shipmentDocumentAdapter = component "ShipmentDocument Adapter" {
+			summary 'Unpacks ShipmentDocument and forwards to Event Broker Client'
+			description '''
+				- Unpacks ShipmentDocument and normalizes data into Shipment and Product DTO schemas
+				- Forwards normalized Shipment/Product DTOs to the internal broker client
+			'''
+			technology '[Java, Spring Boot, JSON]'	
 		}
 		
 		eventRouter = component 'Event Router' {
 			summary 'Deserializes message and routes to downstream'
 			description '''
 			**Responsibility:**
-			Deserializes incoming message from Inbound Subscriber into JSON object and routes to corresponding downstream publisher.
-			
-			**Requirements:**
-			- eventType startsWith ("product_") -> route(Product)
-			- eventType startsWith ("shipment_") -> route(Shipment)
+			Routes messages to document adapters based on routing key and canonical headers (documentType, schemaVersion, eventType).
 			'''
 			technology '[Java, Spring Boot, JSON]'
 		}	
-		
-		shipmentDownstreamPublisher = component 'Shipment Downstream Publisher' {
-			summary 'Publishes normalized Shipment state events'
-			description '''
-			**Responsibilities:**
-			- Connect to internal domain topics e.g. domain.shipment-state
-			- Connect to Event Broker for shipment events
-			- Handle retries, backoff, DLQ-binding for shipment streams
-			- Enforce schema registry compatibility for shipment evetn schemas
-			'''
-		}
-		
-		productDownstreamPublisher = component 'Product Downstream Publisher' {
-			summary 'Publishes normalized Product state events'
-			description '''
-			**Responsibilities:**
-			- Connect to internal domain topics e.g. domain.product-state
-			- Connect to Event Broker for product events
-			- Handle retries, backoff, DLQ-binding for product streams
-			- Enforce schema registry compatibility for product event schemas
-			'''
-		}
-		
-		eventRouter -> shipmentDownstreamPublisher
-		eventRouter -> productDownstreamPublisher
-				
-		inboundSubscriber -> daoMessageQueue 'subscribes'	{
-			technology 'MQTT'
-		}
 
+		eventBrokerClient = component 'Event Broker Client'	{
+			summary 'Consumes and Produces events on internal MQ'
+			description '''
+				**Responsibility**
+				Handles AMQP I/O: one subscriber for inbound messages and a publisher for outbound canonical events.
+				Contains no domain logic.
+			'''
+			technology '[Java, Spring Boot, JSON]'
+		}
+		
+		daoMQConsumer -> daoMessageQueue 'Subscribes'
+		daoMQProducer -> daoMessageQueue 'Publishes'
+		
+		daoMQConsumer -> shipmentDocumentAdapter
+		shipmentDocumentAdapter -> eventRouter
+		eventRouter -> eventBrokerClient
 		
 	}
 }
