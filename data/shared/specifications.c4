@@ -71,7 +71,7 @@ specification {
 		notation 'Database, Legacy'
 		style {
 			shape storage
-			icon ./mariadb.svg
+			icon ../local_icons/mariadb.svg
 			color secondary
 		}
 	}

@@ -1,0 +1,17 @@
+model {
+	infoBogleveringer = MariaDB  'Info Bogleveringer DB' {
+		#dao-legacy
+		description 'Info Bogleveringer contains information about.'
+	}
+	
+	infoBoghandler = MariaDB  'Info Boghandler DB' {
+		#dao-legacy
+		description 'Info Boghandler contains information about.'
+	}
+	
+		
+	infoHUINFO = MariaDB  'Info HU_INFO DB' {
+		#dao-legacy
+		description 'Info HU_INFO contains information about.'
+	}
+}
