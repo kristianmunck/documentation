@@ -3,6 +3,7 @@ views {
 		title 'Distribution Warehouse Integration Service / Context'
 		include DistributionWarehouseIntegrationService,
 				daoMessageQueue,
+				DistributionShipmentRegistryService,
 				beumerWMS
 	}
 		
