@@ -1,5 +1,5 @@
 views {
-	view STHContext of FinanceSettlementProcessingService {
+	view FSPSContext of FinanceSettlementProcessingService {
 		title 'Finance Settlement Processing Service / Context'
 		include
 			FinanceSettlementProcessingService,
@@ -7,12 +7,12 @@ views {
 			D365FO
 	}
 	
-	view STHContainer of FinanceSettlementProcessingService {
+	view FSPSContainer of FinanceSettlementProcessingService {
 		title 'Finance Settlement Processing Service / Container'
 		include *
 	}
 	
-	view STHComponent of FinanceSettlementProcessingService {
+	view FSPSomponent of FinanceSettlementProcessingService {
 		title 'Finance Settlement Processing Service / Component'
 		include
 			FinanceSettlementProcessingService,

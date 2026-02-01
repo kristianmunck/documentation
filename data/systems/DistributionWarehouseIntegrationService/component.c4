@@ -15,14 +15,16 @@ model {
 			technology '[Java, Spring Boot, MQTT]'
 		}		
 		
-		WMSToDaoAdapter = component 'WMS To dao Adapter'	{
-			description 'Responsible for mapping WMS Format to daoOne JSON objects'
-			technology '[Java, Spring Boot]'
+		BeumerWMSToDaoAdapter = component 'Beumer WMS To dao Adapter'	{
+			summary 'Maps Beumer DTO to dao DTO'
+			description 'Responsible for mapping DTO received from Beumer WMS to dao DTO'
+			technology '[Java, Spring Boot, JSON]'
 		}
 		
-		DaoToWMSAdapter = component 'dao To WMS Adapter'	{
-			description 'Responsible for mapping daoOne Format to WMS JSON objects'
-			technology '[Java, Spring Boot]'
+		DaoToBeumerWMSAdapter = component 'dao To Beumer WMS Adapter'	{
+			summary 'Maps dao DTO to Beumer DTO'
+			description 'Responsible for mapping dao DTO received from Message Queue to Beumer WMS before calling pre-announce API'
+			technology '[Java, Spring Boot, JSON]'
 		}
 		
 		APIController = component 'API Controller' {
@@ -43,8 +45,8 @@ model {
 		daoMQConsumer -> Orchestrator 'Uses'
 		Orchestrator -> daoMQProducer 'Uses'
 		
-		Orchestrator -> WMSToDaoAdapter	'Uses'
-		Orchestrator -> DaoToWMSAdapter	'Uses'
+		Orchestrator -> BeumerWMSToDaoAdapter	'Uses'
+		Orchestrator -> DaoToBeumerWMSAdapter	'Uses'
 
 		daoMQConsumer -> daoMessageQueue 'subscribes'	{
 			technology 'MQTT'
