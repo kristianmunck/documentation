@@ -1,0 +1,20 @@
+model {
+	DistributionWarehouseOrchestrationService = softwaresystem 'Distribution Warehouse Orchestration Service' {
+		#microservice
+		#under-construction
+		summary 'Orchestrating warehouse operations and workflows'
+		description '''
+			- Coordinating warehouse operations across multiple warehouse systems
+			- Managing workflow orchestration between different warehouse services
+			- Handling routing and distribution of warehouse-related events and commands
+			- Acting as central coordination point for warehouse domain operations
+
+			Deployment information: [Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
+			'''
+		icon ../../local_icons/microservice.png
+	}
+
+	DistributionWarehouseOrchestrationService -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'AMQP'
+	}
+}

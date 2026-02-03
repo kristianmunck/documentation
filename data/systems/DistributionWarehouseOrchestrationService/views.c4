@@ -1,0 +1,17 @@
+views {
+	view DistributionWarehouseOrchestrationServiceContext of DistributionWarehouseOrchestrationService {
+		title 'Distribution Warehouse Orchestration Service / Context'
+		include DistributionWarehouseOrchestrationService,
+				DistributionWarehouseIntegrationService,
+				DistributionShipmentRegistryService,
+				daoMessageQueue
+	}
+
+	view DistributionWarehouseOrchestrationServiceComponent of DistributionWarehouseOrchestrationService {
+		title 'Distribution Warehouse Orchestration Service / Component'
+		description '
+			This diagram shows the relations between components in the application.
+			'
+		include *
+	}
+}

@@ -1,0 +1,67 @@
+model {
+	extend DistributionWarehouseOrchestrationService {
+		Orchestrator = component 'Orchestrator' {
+			description 'Orchestrating warehouse workflows, determining message routing, and coordinating between services'
+			technology '[Java, Spring Boot]'
+		}
+
+		daoMQConsumer = component 'dao MQ Consumer' {
+			summary 'Consuming warehouse events'
+			description '''
+				Consuming warehouse-related event messages from the dao Message Queue.
+
+				**Consumes from:**
+				- Distribution Warehouse Integration Service (item events, WMS status updates)
+				- Distribution Shipment Registry Service (shipment events, product lifecycle events)
+			'''
+			technology '[Java, Spring Boot, AMQP]'
+		}
+
+		daoMQProducer = component 'dao MQ Producer' {
+			summary 'Publishing orchestrated events'
+			description '''
+				Publishing orchestrated event messages to the dao Message Queue.
+
+				**Publishes to:**
+				- Distribution Warehouse Integration Service (pre-announce commands)
+				- Distribution Shipment Registry Service (shipment updates, product events)
+			'''
+			technology '[Java, Spring Boot, AMQP]'
+		}
+
+		DistributionGateway = component 'Distribution Gateway' {
+			summary 'Sends data relevant to distribution'
+			description '''
+				Responsible for:
+				- Determining which events are relevant for the Shipment Registry Service
+				- Mapping and transforming events to distribution format
+				- Enriching events with additional context for distribution domain
+			'''
+			technology '[Java, Spring Boot, JSON]'
+		}
+
+		WarehouseGateway = component 'Warehouse Gateway' {
+			summary 'Sends data relevant to warehouse'
+			description '''
+				Responsible for:
+				- Determining which events require pre-announcement to WMS
+				- Mapping orchestrated events to warehouse format
+				- Preparing pre-announce commands for Integration Service
+			'''
+			technology '[Java, Spring Boot, JSON]'
+		}
+
+		daoMQConsumer -> Orchestrator 'forwards events'
+		Orchestrator -> DistributionGateway 'determines relevance'
+		Orchestrator -> WarehouseGateway 'determines pre-announce'
+		DistributionGateway -> daoMQProducer 'sends to Shipment Registry'
+		WarehouseGateway -> daoMQProducer 'sends to Integration Service'
+
+		daoMQConsumer -> daoMessageQueue 'subscribes' {
+			technology 'AMQP'
+		}
+		daoMQProducer -> daoMessageQueue 'publishes' {
+			technology 'AMQP'
+		}
+	}
+}
