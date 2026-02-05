@@ -6,8 +6,8 @@ model {
 				Consuming warehouse-related event messages from the dao Message Queue.
 
 				**Consumes from:**
-				- Distribution Warehouse Integration Service (item events, WMS status updates)
-				- Distribution Shipment Registry Service (shipment events, product lifecycle events)
+				- Distribution Warehouse Integration Service 
+				- Distribution Shipment Registry Service 
 			'''
 			technology '[Java, Spring Boot, AMQP]'
 		}
@@ -23,7 +23,7 @@ model {
 		DistributionGateway = component 'Distribution Gateway' {
 			summary 'Interface for distribution operations'
 			description '''
-				**Gateway Interface (Port):**
+				**Gateway Interface:**
 				- Defines contract for distribution domain operations
 				- Spring DI injects concrete implementation at runtime
 
@@ -38,7 +38,7 @@ model {
 		WarehouseGateway = component 'Warehouse Gateway' {
 			summary 'Interface for warehouse operations'
 			description '''
-				**Gateway Interface (Port):**
+				**Gateway Interface:**
 				- Defines contract for warehouse domain operations
 				- Loosely coupled via interface abstraction
 				- Spring DI injects concrete implementation at runtime
@@ -57,8 +57,8 @@ model {
 				Publishing orchestrated event messages to the dao Message Queue.
 
 				**Publishes to:**
-				- Distribution Warehouse Integration Service (pre-announce commands)
-				- Distribution Shipment Registry Service (shipment updates, product events)
+				- Distribution Warehouse Integration Service
+				- Distribution Shipment Registry Service
 			'''
 			technology '[Java, Spring Boot, AMQP]'
 		}
