@@ -1,13 +1,22 @@
 model {
-	DistributionWarehouseOrchestrationService = softwaresystem 'Distribution Warehouse Orchestration Service' {
+	DistributionWarehouseOrchestrationService = softwaresystem 'Distribution Warehouse Orchestration Facade Service' {
 		#microservice
 		#under-construction
-		summary 'Orchestrating warehouse operations and workflows'
+		summary 'Facade service coordinating warehouse and distribution operations'
 		description '''
-			- Coordinating warehouse operations across multiple warehouse systems
-			- Managing workflow orchestration between different warehouse services
-			- Handling routing and distribution of warehouse-related events and commands
-			- Acting as central coordination point for warehouse domain operations
+			**Facade Service:**
+			- Coordinates warehouse operations across multiple warehouse systems
+			- Manages workflow orchestration between different warehouse services
+			- Routes events between warehouse and distribution domains
+			- Central coordination point for warehouse domain operations
+
+			**Transitional Architecture (Strangler Fig Pattern):**
+			- Contains ShipmentRegistryModule as temporary internal intermediary (Spring Modulith)
+			- Module acts as transitional layer between facade and legacy database
+			- Initially proxies legacy infoHUINFO database operations
+			- Gradually implements new behavior to replace legacy functionality
+			- May be extracted as external service depending on future architectural decisions
+			- Facade service remains permanent; temporary gateway implementations will be removed
 
 			Deployment information: [Applications/Services](https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE)
 			'''

@@ -1,10 +1,5 @@
 model {
-	extend DistributionWarehouseOrchestrationService {
-		Orchestrator = component 'Orchestrator' {
-			description 'Orchestrating warehouse workflows, determining message routing, and coordinating between services'
-			technology '[Java, Spring Boot]'
-		}
-
+	extend DistributionWarehouseOrchestrationService.orchestratorModule {
 		daoMQConsumer = component 'dao MQ Consumer' {
 			summary 'Consuming warehouse events'
 			description '''
@@ -17,7 +12,46 @@ model {
 			technology '[Java, Spring Boot, AMQP]'
 		}
 
-		daoMQProducer = component 'dao MQ Producer' {
+		Orchestrator = component 'Orchestrator' {
+			description '''
+				Coordinates warehouse workflows and routes messages between warehouse and distribution domains.
+				Uses gateway interfaces via dependency injection.
+			'''
+			technology '[Java, Spring Boot, Dependency Injection]'
+		}
+
+		DistributionGateway = component 'Distribution Gateway' {
+			summary 'Interface for distribution operations'
+			description '''
+				**Gateway Interface (Port):**
+				- Defines contract for distribution domain operations
+				- Spring DI injects concrete implementation at runtime
+
+				**Current Implementation (InfoDatabaseBackedDistributionGateway):**
+				- Temporarily mimics old info system by writing to legacy database
+				- Being replaced by ShipmentRegistryModule implementation
+				- Will be cut off once registry module is fully integrated
+			'''
+			technology '[Java, Spring Boot, JPA/Repository]'
+		}
+
+		WarehouseGateway = component 'Warehouse Gateway' {
+			summary 'Interface for warehouse operations'
+			description '''
+				**Gateway Interface (Port):**
+				- Defines contract for warehouse domain operations
+				- Loosely coupled via interface abstraction
+				- Spring DI injects concrete implementation at runtime
+
+				**Implementation (MqBackedWarehouseGateway):**
+				- Pre-announces shipments to warehouse via RabbitMQ
+				- Asynchronous message-based communication
+				- Decouples orchestrator from warehouse system
+			'''
+			technology '[Java, Spring Boot, RabbitMQ/AMQP]'
+		}
+
+		daoMQPublisher = component 'dao MQ Publisher' {
 			summary 'Publishing orchestrated events'
 			description '''
 				Publishing orchestrated event messages to the dao Message Queue.
@@ -29,38 +63,17 @@ model {
 			technology '[Java, Spring Boot, AMQP]'
 		}
 
-		DistributionGateway = component 'Distribution Gateway' {
-			summary 'Sends data relevant to distribution'
-			description '''
-				Responsible for:
-				- Determining which events are relevant for the Shipment Registry Service
-				- Mapping and transforming events to distribution format
-				- Enriching events with additional context for distribution domain
-			'''
-			technology '[Java, Spring Boot, JSON]'
-		}
-
-		WarehouseGateway = component 'Warehouse Gateway' {
-			summary 'Sends data relevant to warehouse'
-			description '''
-				Responsible for:
-				- Determining which events require pre-announcement to WMS
-				- Mapping orchestrated events to warehouse format
-				- Preparing pre-announce commands for Integration Service
-			'''
-			technology '[Java, Spring Boot, JSON]'
-		}
-
 		daoMQConsumer -> Orchestrator 'forwards events'
-		Orchestrator -> DistributionGateway 'determines relevance'
-		Orchestrator -> WarehouseGateway 'determines pre-announce'
-		DistributionGateway -> daoMQProducer 'sends to Shipment Registry'
-		WarehouseGateway -> daoMQProducer 'sends to Integration Service'
+		Orchestrator -> DistributionGateway 'uses interface (DI)'
+		Orchestrator -> WarehouseGateway 'uses interface (DI)'
+		DistributionGateway -> infoHUINFO 'mimics old system'
+		DistributionGateway -> daoMQPublisher 'publishes via'
+		WarehouseGateway -> daoMQPublisher 'publishes via'
 
 		daoMQConsumer -> daoMessageQueue 'subscribes' {
 			technology 'AMQP'
 		}
-		daoMQProducer -> daoMessageQueue 'publishes' {
+		daoMQPublisher -> daoMessageQueue 'publishes' {
 			technology 'AMQP'
 		}
 	}
