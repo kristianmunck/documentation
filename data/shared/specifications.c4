@@ -28,6 +28,14 @@ specification {
 			opacity 25%
 		}
 	}
+	element daoRabbitMQServer {
+		style {
+			shape queue
+			color primary
+			icon tech:rabbitmq
+		}
+		technology '[Rabbit MQ]'
+	}
 	element externalSoftwaresystem {
 		notation 'External Software System'
 		style {

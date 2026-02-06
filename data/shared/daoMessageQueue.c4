@@ -1,5 +1,5 @@
 model {
-	daoMessageQueue = RabbitMQ 'dao Message Queue' {
+	daoMessageQueue = daoRabbitMQServer 'dao Message Queue' {
 		description 'Handling transports of messages between services in the daoOne IT Platform.'
 	}
 }
