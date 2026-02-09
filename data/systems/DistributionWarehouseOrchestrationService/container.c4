@@ -3,24 +3,20 @@ model {
 		orchestratorModule = container 'Orchestrator Module' {
 			summary 'Core orchestration and routing logic'
 			description '''
-			**Modulith Package:**
 			- Coordinates between warehouse and distribution domains
 			- Routes events to appropriate gateways
 			- Manages workflow orchestration
-			- Gateway implementations currently update old systems
 			'''
 		}
 
 		shipmentRegistryModule = container 'Shipment Registry Module' {
 			summary 'Replacing legacy database mimic implementation'
 			description '''
-			**Modulith Package:**
-			- Replaces InfoDatabaseBackedDistributionGateway's huinfo database mimic
+			- Replaces old interaction with huinfo database
 			- Provides proper domain abstraction for shipment and product data
 			- Maintains own representation in modern database structure
-			- Consumes and publishes messages via message queue
-			- Migration path: legacy database mimic → module with new database
 			- Loosely coupled for potential future extraction as external service
+			- Migration path: legacy database mimic → module with new database
 			'''
 		}
 

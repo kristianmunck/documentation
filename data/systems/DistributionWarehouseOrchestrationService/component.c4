@@ -7,7 +7,8 @@ model {
 
 				**Consumes from:**
 				- Distribution Warehouse Integration Service 
-				- Distribution Shipment Registry Service 
+				- Distribution Shipment Registry Module 
+				- Future updated internal services 
 			'''
 			technology '[Java, Spring Boot, AMQP]'
 		}
@@ -15,7 +16,7 @@ model {
 		Orchestrator = component 'Orchestrator' {
 			description '''
 				Coordinates warehouse workflows and routes messages between warehouse and distribution domains.
-				Uses gateway interfaces via dependency injection.
+				Has responsibility for business logic regarding mapping and where to send messages.
 			'''
 			technology '[Java, Spring Boot, Dependency Injection]'
 		}
@@ -24,13 +25,13 @@ model {
 			summary 'Interface for distribution operations'
 			description '''
 				**Gateway Interface:**
-				- Defines contract for distribution domain operations
-				- Spring DI injects concrete implementation at runtime
+				- Defines distribution domain operations
+				- Loosely coupled via interface abstraction
+				- Interface can implement old or new implementation
 
-				**Current Implementation (InfoDatabaseBackedDistributionGateway):**
+				**Current Implementation:**
 				- Temporarily mimics old info system by writing to legacy database
-				- Being replaced by ShipmentRegistryModule implementation
-				- Will be cut off once registry module is fully integrated
+				- Will be cut off by ShipmentRegistryModule implementation
 			'''
 			technology '[Java, Spring Boot, JPA/Repository]'
 		}
@@ -39,13 +40,12 @@ model {
 			summary 'Interface for warehouse operations'
 			description '''
 				**Gateway Interface:**
-				- Defines contract for warehouse domain operations
+				- Defines warehouse domain operations
 				- Loosely coupled via interface abstraction
-				- Spring DI injects concrete implementation at runtime
+				- Interface can implement old or new implementation
 
-				**Implementation (MqBackedWarehouseGateway):**
-				- Pre-announces shipments to warehouse via RabbitMQ
-				- Asynchronous message-based communication
+				**Implementation:**
+				- Pre-announces shipments to warehouse
 				- Decouples orchestrator from warehouse system
 			'''
 			technology '[Java, Spring Boot, RabbitMQ/AMQP]'
@@ -58,7 +58,8 @@ model {
 
 				**Publishes to:**
 				- Distribution Warehouse Integration Service
-				- Distribution Shipment Registry Service
+				- Distribution Shipment Registry Module
+				- Future updated internal services 
 			'''
 			technology '[Java, Spring Boot, AMQP]'
 		}
