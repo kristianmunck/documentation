@@ -1,0 +1,23 @@
+model {
+	DistributionWarehouseOrchestrationService = softwaresystem 'Distribution Warehouse Orchestration Facade Service' {
+		#microservice
+		#under-construction
+		summary 'Facade service coordinating warehouse and distribution operations'
+		description '''
+			**Facade Service:**
+			- Coordinates warehouse operations from Distibution Warehouse Integration Service
+			- Routes events between warehouse and distribution domains
+
+			**Transitional Architecture (Strangler Fig Pattern):**
+			- Initially implements the DistributionGateway with legacy huinfo database operations
+			- Also implements ShipmentRegistryModule to replace the old database operations
+			- ShipmentRegistryModule may be extracted as external service depending on future architectural decisions
+			- Orchestrator service remains permanent, but facade elements are phased out
+			'''
+		icon ../../local_icons/microservice.png
+	}
+
+	DistributionWarehouseOrchestrationService -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'AMQP'
+	}
+}
