@@ -18,8 +18,8 @@ views {
 				DistributionShipmentRegistryService
 	}
 	
-	view product of DistributionShipmentRegistryService.productService {
-		title 'Distribution Shipment Registry Service / Component / Product Service'
+	view handlingUnit of DistributionShipmentRegistryService.handlingUnit {
+		title 'Distribution Shipment Registry Service / Component / Handling Unit'
 		include *,
 				DistributionShipmentRegistryService
 	}

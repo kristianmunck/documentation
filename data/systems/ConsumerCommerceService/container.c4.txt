@@ -1,0 +1,9 @@
+model {
+	extend ConsumerCommerceSystem {
+		ConsumerCommerceService = container 'Consumer Commerce Service' {
+			description 'Consumer Commerce BFF.'
+		
+		}		
+	}	
+	ordersDaoOne -> ConsumerCommerceService
+}

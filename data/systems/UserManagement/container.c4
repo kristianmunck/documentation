@@ -21,10 +21,11 @@ model {
 			description "Makes API calls to"
 			technology "JSON/HTTPS"
 		}
-		pakkeDaoAs -> UserManagementService {
+/*		pakkeDaoAs -> UserManagementService {
 			description "Makes API calls to"
 			technology "JSON/HTTPS"
 		}	
+*/
 		UserManagementService -> keycloak {
 			description "Makes API calls to"
 			technology "JSON/HTTPS"

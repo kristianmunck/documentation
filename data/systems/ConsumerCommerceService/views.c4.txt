@@ -1,0 +1,30 @@
+views {
+	view ConsumerCommerceSystemContext of ConsumerCommerceSystem {
+		title 'Consumer Commerce System / Context'
+		include
+			ConsumerCommerceSystem,
+			DaoEmployee,
+			EndUser,
+			pakkeDaoAs,
+			daoApp
+	}
+	
+	view UMAContainer of UserManagementSystem {
+		title 'User Management System / Container'
+		include *,
+			UserManagementService,
+			CosmosUserManagement
+	}
+	
+	view UMAComponent of UserManagementSystem.UserManagementSystemBoundary {
+		title 'User Management System / Component'
+		include
+			*,
+			DaoEmployee,
+			EndUser,
+			UserManagementSystemBoundary,
+			daoApp,
+			pakkeDaoAs,		
+			keycloak
+	}
+}

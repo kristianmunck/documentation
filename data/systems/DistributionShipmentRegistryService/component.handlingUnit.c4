@@ -1,5 +1,5 @@
 model {
-	extend DistributionShipmentRegistryService.productService {		
+	extend DistributionShipmentRegistryService.handlingUnit {		
 		eventBrokerSubscriber = component 'Event Broker Subscriber' {
 			summary 'Consuming events from Event Broker'
 			description '''

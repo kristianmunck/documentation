@@ -21,10 +21,7 @@ views {
 		ProductDeliveryAdapter.ftpConnector -> ProductDeliveryAdapter.distCtrl 'Optional <Map<String, byte[]>> (deliveryFiles)'
 		
 		ProductDeliveryAdapter.distCtrl -> ProductDeliveryAdapter.dataProviderAdpt 'adptDeliveriesToCustoerDistributionDataList(deliveryFiles.get())'
-		ProductDeliveryAdapter.dataProviderAdpt -> ProductDeliveryAdapter.distCtrl 'List<CustomerDistributionData> (customerDistributionData)'
-		
-		
-			
+		ProductDeliveryAdapter.dataProviderAdpt -> ProductDeliveryAdapter.distCtrl 'List<CustomerDistributionData> (customerDistributionData)'					
 	}
 }
 					

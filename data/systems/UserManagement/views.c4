@@ -5,7 +5,7 @@ views {
 			UserManagementSystem,
 			DaoEmployee,
 			EndUser,
-			pakkeDaoAs,
+//			pakkeDaoAs,
 			daoApp
 	}
 	
@@ -24,7 +24,7 @@ views {
 			EndUser,
 			UserManagementSystemBoundary,
 			daoApp,
-			pakkeDaoAs,		
+//			pakkeDaoAs,		
 			keycloak
 	}
 }

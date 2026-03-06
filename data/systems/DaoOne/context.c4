@@ -1,0 +1,8 @@
+model {
+	ordersDaoOne = softwaresystem 'Orders' {
+		description 'dao One app for managing orders'
+		style {
+			shape browser
+		}
+	}
+}

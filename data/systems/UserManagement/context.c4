@@ -20,13 +20,6 @@ model {
 		}
 	}
 	
-	pakkeDaoAs = pakke-dao-as {
-		description "Web site for end users to sign up, login and manage their own profile."
-		style {
-			color gray
-		}
-	}
-	
 	daoApp = dao-app {
 		description "Mobile App for end users to sign up, login and manage their own profile."
 		style {
@@ -36,11 +29,11 @@ model {
 			
 	DaoEmployee -> UserManagementSystem "Manage end-users."
 	
-	EndUser -> pakkeDaoAs "Manage user profile."
+	EndUser -> sendDaoAs "Manage user profile."
 	
 	EndUser -> daoApp "Manage user profile."
 	
-	pakkeDaoAs -> UserManagementSystem "Makes API calls to" {
+	sendDaoAs -> UserManagementSystem "Makes API calls to" {
 		technology "JSON/HTTPS"
 	}
 	

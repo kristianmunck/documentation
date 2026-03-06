@@ -11,17 +11,17 @@ model {
 			'''
 		}
 		
-		productService = container 'Product Service' {
-			summary 'Handling Product information'
+		handlingUnit = container 'Handling Unit' {
+			summary 'Handling HU information'
 			description '''
 			**Responsible for:**
-			- Owns the Product aggregate (dimensions, weight, hazmat, extAttrs)
-			- Updates product state based on events (e.g., weight from sorter)
-			- Publishes its own lifecycle events (ProductUpdated)
+			- Owns the Handling Unit aggregate (dimensions, weight, hazmat, extAttrs)
+			- Updates Handling Unit state based on events (e.g., weight from sorter)
+			- Publishes its own lifecycle events (handlingUnitUpdated)
 
 			**Relation to Event Gateway:**
 			- Listens to logistics.domain.events.v1
-			- Responds only to events that affect the product (e.g., PRODUCT_WEIGHT_MEASURED)
+			- Responds only to events that affect the Handling Unit (e.g., HU_WEIGHT_MEASURED)
 			'''
 		}
 		
@@ -52,14 +52,14 @@ model {
 			'''
 		}
 		
-		eventBroker = RabbitMQ 'Event Broker' {
+		eventBroker = RabbitMQ 'Internal Event Broker' {
 			description 'Distributing internal domain events'
 		}
 		
 		database = NoSQLDatabase 'No SQL Database' {
 		}
 
-		productService -> eventBroker 'publishes/subscribes'
+		handlingUnit -> eventBroker 'publishes/subscribes'
 		shipment -> eventBroker 'publishes/subscribes'
 		shipmentEvents -> eventBroker 'subscribes'
 	}
