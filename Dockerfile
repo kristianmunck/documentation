@@ -12,7 +12,7 @@ RUN addgroup --system svcgroup && \
 
 # Install LikeC4
 ENV NODE_ENV=production
-ARG LIKEC4_VER=1.42.0
+ARG LIKEC4_VER=1.52.0
 RUN npm install -g likec4@${LIKEC4_VER} && \
     rm -rf /root/.npm && \
     chown -R svcuser:svcgroup /usr/local/lib/node_modules/likec4
