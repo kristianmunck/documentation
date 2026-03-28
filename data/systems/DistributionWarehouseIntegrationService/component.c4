@@ -1,0 +1,66 @@
+model {
+	extend DistributionWarehouseIntegrationService {
+		Orchestrator = component 'Orchestrator' {
+			description 'Orchestrating mapping and transport of item messages'
+			technology '[Java, Spring Boot]'
+		}
+		
+		daoMQConsumer = component 'dao MQ Consumer' {
+			description 'Consuming product event messages from the dao Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}	
+		
+		daoMQProducer = component 'dao MQ Producer' {
+			description 'Producing item event messages to the dao Message Queue'
+			technology '[Java, Spring Boot, MQTT]'
+		}		
+		
+		BeumerWMSToDaoAdapter = component 'Beumer WMS To dao Adapter'	{
+			summary 'Maps Beumer DTO to dao DTO'
+			description 'Responsible for mapping DTO received from Beumer WMS to dao DTO'
+			technology '[Java, Spring Boot, JSON]'
+		}
+		
+		DaoToBeumerWMSAdapter = component 'dao To Beumer WMS Adapter'	{
+			summary 'Maps dao DTO to Beumer DTO'
+			description 'Responsible for mapping dao DTO received from Message Queue to Beumer WMS before calling pre-announce API'
+			technology '[Java, Spring Boot, JSON]'
+		}
+		
+		APIController = component 'API Controller' {
+			summary 'Receiving inbound API calls from Beumer WMS'
+			description '''5
+				#### End-points:
+			'''
+			technology '[Java, Spring Boot, REST]'
+		}
+		
+		PreAnnounceAPIClient = component 'Pre Announce API Client' {
+			description 'Calling Beumer WMS Pre Announce API'
+			technology '[Java, Spring Boot, REST]'
+		}
+		
+		APIController -> Orchestrator	'Uses'
+		Orchestrator -> PreAnnounceAPIClient	'Uses'
+		daoMQConsumer -> Orchestrator 'Uses'
+		Orchestrator -> daoMQProducer 'Uses'
+		
+		Orchestrator -> BeumerWMSToDaoAdapter	'Uses'
+		Orchestrator -> DaoToBeumerWMSAdapter	'Uses'
+
+		daoMQConsumer -> daoMessageQueue 'subscribes'	{
+			technology 'MQTT'
+		}
+		daoMQProducer -> daoMessageQueue 'publishes'		{
+			technology 'MQTT'
+		}
+		beumerWMS -> APIController 'Calling dao API with updates'{
+			technology 'REST / https'
+		}		
+		PreAnnounceAPIClient -> beumerWMS 'Calling PreAnnounce API'{
+			technology 'REST / https'
+		}
+	}
+}
+		
+	

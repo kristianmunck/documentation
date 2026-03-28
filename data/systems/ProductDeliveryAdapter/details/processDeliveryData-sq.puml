@@ -1,0 +1,70 @@
+```plantuml
+@startuml
+title Process Delivery Data
+control Scheduler
+participant "DistributionControllerService" as DCS
+participant "FtpConnectorService" as FTP
+participant "DataProviderAdapterService" as DPAS
+participant "CustomerDistributionDataValidator" as Validator
+participant "DataFilterService" as DFS
+participant "UbdDistrictDataHandler" as UDH
+participant "CustomerDistributionDataHandler" as CDH
+database "PostgresDB" as DB
+boundary UBD
+
+Scheduler -> DCS: processDeliveryData()
+activate DCS
+DCS -> FTP: getDeliveryDataFromUbd()
+activate FTP
+FTP -> UBD: retrieveFiles()
+activate UBD
+UBD --> FTP: Optional<Map<String, byte[]>> (deliveryFiles)
+deactivate UBD
+FTP --> DCS: Optional<Map<String, byte[]>> (deliveryFiles)
+deactivate FTP
+
+alt deliveryFiles is present
+    DCS -> DPAS: adaptDeliveriesToCustomerDistributionDataList(deliveryFiles.get())
+    activate DPAS
+    DPAS --> DCS: List<CustomerDistributionData> (customerDistributionData)
+    deactivate DPAS
+
+    DCS -> Validator: markInvalidData(customerDistributionData)
+    activate Validator
+    Validator --> DCS: List<CustomerDistributionData> (validatedCustomerDistributionData)
+    deactivate Validator
+
+    DCS -> DFS: filterCustomerDistributionData(validatedCustomerDistributionData, UDH.retrieveDaoLocations())
+    activate DFS
+    DFS -> UDH: retrieveDaoLocations()
+    activate UDH
+    UDH -> DB: findAll()
+    activate DB
+    DB --> UDH: DaoLocations
+    deactivate DB 
+    UDH --> DFS: DaoLocations
+    deactivate UDH
+    DFS --> DCS: List<CustomerDistributionData> (filteredCustomerDistributionData)
+    deactivate DFS
+
+    DCS -> CDH: persistCustomerDistributionData(filteredCustomerDistributionData)
+    activate CDH
+    CDH -> DB: save(filteredCustomerDistributionData)
+    activate DB
+    DB --> CDH
+    deactivate DB
+    CDH --> DCS: void
+    deactivate CDH
+
+    DCS -> FTP: moveFilesToTimeStampedDirectoryNew(deliveryFiles)
+    activate FTP
+    FTP -> UBD: moveFiles(deliveryFiles)
+    activate UBD
+    UBD --> FTP
+    deactivate UBD
+    FTP --> DCS: void
+    deactivate FTP
+end
+deactivate DCS
+@enduml
+```

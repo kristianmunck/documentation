@@ -1,0 +1,15 @@
+model {
+	ProductDeliveryAdapter = softwaresystem 'Product Delivery Adapter' {
+		#microservice
+		description 'Is handling Distribution data on behalf of customers.'
+		icon ../../local_icons/microservice.png
+	}
+	
+	ProductDeliveryAdapter -> ubdFTP 'Requests UBD CSV files.' {
+		technology 'FTP'
+	}
+	
+	ProductDeliveryAdapter -> eklFTP 'Posts EKL CSV files.' {
+		technology 'FTP'
+	}
+}

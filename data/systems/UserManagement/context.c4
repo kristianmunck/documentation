@@ -1,0 +1,47 @@
+model {
+	
+	UserManagementSystem = softwaresystem "User Management System" {
+		#dao-system
+		description 'skriv noget her'
+		icon:../../local_icons/application.png
+	}
+	
+	DaoEmployee = dao-employee {
+		description "An internal dao employee working in the Cosmos eco system."
+		style {
+			color gray
+		}
+	}
+	
+	EndUser = end-user {
+		description "A consumer using services proviede by dao."
+		style {
+			color gray
+		}
+	}
+	
+	daoApp = dao-app {
+		description "Mobile App for end users to sign up, login and manage their own profile."
+		style {
+			color gray
+		}
+	}
+			
+	DaoEmployee -> UserManagementSystem "Manage end-users."
+	
+	EndUser -> sendDaoAs "Manage user profile."
+	
+	EndUser -> daoApp "Manage user profile."
+	
+	sendDaoAs -> UserManagementSystem "Makes API calls to" {
+		technology "JSON/HTTPS"
+	}
+	
+	daoApp -> UserManagementSystem "Makes API calls to" {
+		technology "JSON/HTTPS"
+	}
+
+	UserManagementSystem -> keycloak "Makes API calls to." {
+		technology "JSON/HTTPS"
+	}
+}

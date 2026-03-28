@@ -1,0 +1,59 @@
+model {
+	extend DistributionShipmentRegistryService.eventGateway {		
+		daoMQConsumer = component 'daoMQConsumer'	{
+			summary 'Subscribing to ShipmentDocument'
+			description '''
+				Unified AMQP client for inbound subscription of canonical ShipmentDocuments. 
+				Manages connection, prefetch, manual ACK/NACK, retries, and DLQ.
+			'''
+			technology '[Java, Spring Boot, RabbitMQ/AMQP]'
+		}
+		
+		daoMQProducer = component 'dao MQ Producer'	{
+			summary 'Publishes ShipmentDocument'
+			description '''
+				Unified AMQP client for outbound publication of canonical ShipmentDocuments. 
+				Manages connection, prefetch, manual ACK/NACK, retries, and DLQ.
+			'''
+			technology '[Java, Spring Boot, RabbitMQ/AMQP]'
+		}
+		
+		shipmentDocumentAdapter = component "ShipmentDocument Adapter" {
+			summary 'Unpacks ShipmentDocument and forwards to Event Broker Client'
+			description '''
+				- Unpacks ShipmentDocument and normalizes data into Shipment and Product DTO schemas
+				- Forwards normalized Shipment/Product DTOs to the internal broker client
+			'''
+			technology '[Java, Spring Boot, JSON]'	
+		}
+		
+		eventRouter = component 'Event Router' {
+			summary 'Deserializes message and routes to downstream'
+			description '''
+			**Responsibility:**
+			Routes messages to document adapters based on routing key and canonical headers (documentType, schemaVersion, eventType).
+			'''
+			technology '[Java, Spring Boot, JSON]'
+		}	
+
+		eventBrokerClient = component 'Event Broker Client'	{
+			summary 'Consumes and Produces events on internal MQ'
+			description '''
+				**Responsibility**
+				Handles AMQP I/O: one subscriber for inbound messages and a publisher for outbound canonical events.
+				Contains no domain logic.
+			'''
+			technology '[Java, Spring Boot, JSON]'
+		}
+		
+		daoMQConsumer -> daoMessageQueue 'Subscribes'
+		daoMQProducer -> daoMessageQueue 'Publishes'
+		
+		daoMQConsumer -> shipmentDocumentAdapter
+		shipmentDocumentAdapter -> eventRouter
+		eventRouter -> eventBrokerClient
+		
+	}
+}
+		
+	

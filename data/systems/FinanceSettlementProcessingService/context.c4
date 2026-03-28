@@ -1,0 +1,39 @@
+model {	
+	AccountingEmployee = dao-employee 'Accounting Employee' {
+		description 'Maintains Mapping Rules'
+	}
+	
+	FinanceSettlementProcessingService = softwaresystem 'Finance Settlement Processing Service' {
+		#microservice
+		#under-construction
+		summary 'Consume data sources and provide ERP transaction files'
+		description '''
+		Microservice used to prepare data for settlement transaction in the ERP system. Handling rules that cannot be handled by ERP system.
+		
+		https://daoasdk.atlassian.net/wiki/spaces/DW/database/472186974?atl_f=PAGETREE
+		'''
+		icon ../../local_icons/microservice.png
+	
+		SettlementAggregators = container 'Settlement Aggregators' {
+				description 'Taking care of collecting data from data sources. Transforming data into format required by the Settlement Transaction Gateway.'
+				technology '[Java Spring Boot]'
+				
+				KundemaerkeSettlementAggregator = component 'Kundemærke Settlement Aggregator' {
+				description 'Read files from DiMaps FTP containing Kundemærke transaction - Transaction Type 74.'
+				technology '[Java Spring Boot, FTP]'
+				
+				KundemaerkeSettlementAggregator -> DiMapsFTP 'Reading Kundemaerke transaction files' {
+					technology 'FTP'
+				}
+			}
+		}
+	}
+	
+	AccountingEmployee -> FinanceSettlementProcessingService 'Uses'
+	FinanceSettlementProcessingService -> DiMapsFTP 'Uses'
+	FinanceSettlementProcessingService -> D365FO 'Uses'
+	
+	FinanceSettlementProcessingService -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'MQTT'
+	}
+}

@@ -1,0 +1,36 @@
+views {
+	view FSPSContext of FinanceSettlementProcessingService {
+		title 'Finance Settlement Processing Service / Context'
+		include
+			FinanceSettlementProcessingService,
+			DiMapsFTP,
+			D365FO
+	}
+	
+	view FSPSContainer of FinanceSettlementProcessingService {
+		title 'Finance Settlement Processing Service / Container'
+		include *
+	}
+	
+	view FSPSomponent of FinanceSettlementProcessingService {
+		title 'Finance Settlement Processing Service / Component'
+		include
+			FinanceSettlementProcessingService,
+			AccountingEmployee,
+			SettlementAggregators,
+			SettlementAggregators.*,
+			SettlementTransactionGateway,
+			SettlementTransactionGatewayFrontend,
+			D365FO
+	}
+	
+	view STGWComponent of FinanceSettlementProcessingService.SettlementTransactionGateway {
+		title 'Finance Settlement Processing Service / Settlement Transaction Gateway / Component'
+		include *
+	}
+	
+	view SAGGRComponent of FinanceSettlementProcessingService.SettlementAggregators {
+		title 'Finance Settlement Processing Service / Settlement Aggregators / Component'
+		include *
+	}
+}

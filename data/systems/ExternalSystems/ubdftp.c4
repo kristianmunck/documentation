@@ -1,0 +1,6 @@
+model {
+	ubdFTP = externalSoftwaresystem 'UBD FTP Server' {
+		#external-system
+		description 'Dao is distributing goods on behalf of UBD. UBD is Customer to dao.'
+	}
+}

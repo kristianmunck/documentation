@@ -1,0 +1,6 @@
+model {
+	beumerWMS = externalSoftwaresystem 'Beumer WMS system' {
+		#external-system
+		description 'Beumer WMS is handling sortation of parcels in ERC.'
+	}
+}

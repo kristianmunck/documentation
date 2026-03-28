@@ -1,0 +1,70 @@
+model {
+	extend UserManagementSystem.UserManagementSystemBoundary {
+	distCtrl  = component 'Distribution Controller (Orchestrator)' {
+		description 'Handling data flow between adapters and handlers.'
+		technology 'Spring Boot, Spring MVC, Spring Scheduling'
+		
+		link /UMLdiagrams/diagram.html
+	}
+		
+	ftpConnector = component 'FTP Connector' {
+		description 'Monitoring FTP folder, fetch/post CSV files.'
+		technology 'Apache Commons Net, Spring Boot'
+	}
+		
+	exceptionHandler = component 'Exception Handler' {
+		description 'Catch exceptions and uses Message-Service to notify operation.'
+		technology 'Spring Boot'
+	}
+	
+	dataProviderAdpt = component 'Data Provider Adapter (UBD)' {
+	  description 'Receives UBD Csv files from FTP Connector and transform to canonical format.'
+	  technology 'Spring Boot, OpenCSV to Domain Model'
+	}
+	
+	dataConsumerAdpt = component 'Data Consumer Adapter (EKL)' {
+	  description 'Reading and transforming data to match the format required by EKL.'
+	  technology 'Spring Boot, OpenCSV'
+	}
+	
+	dataFilter = component 'Data Filter' {
+	  description 'Filters non DAO locations away, Get locations from Location API'
+	  technology 'Spring Boot, JSON'
+	}	
+	
+	routePlnRepoHndl = component 'Route Plan Repository Handler' {
+	  description 'Handling read operations and retrieves data from the Repository handler.'
+	  technology 'Spring Boot, Spring Data'
+	}
+	
+	cmdHndl = component 'Command Handler' {
+	  description 'Handling write operations and send data to the Repository handler to store in the database.'
+	  technology 'Spring Boot, Spring Data'
+	}
+	
+	repoHndl = component 'Repository Handler' {
+	  description 'Responsible for managing database connections and performing read/write operations.'
+	  technology 'Spring Data JPA, PostgreSQL'
+	}
+	
+	postgresDB = PostgreSQLDatabase 'dao PostgresSQL DB' {
+	  description 'Database containing data required for dao Consumer Data Distribution System.'
+	}
+	
+	distCtrl -> ftpConnector 'Uses'
+	distCtrl -> dataProviderAdpt 'Uses'
+	distCtrl -> dataConsumerAdpt 'Uses'
+	distCtrl -> routePlnRepoHndl 'Requests queries'
+	distCtrl -> dataFilter 'Uses'
+	distCtrl -> cmdHndl 'Request changes'
+	distCtrl -> exceptionHandler 'Throws exceptions'
+	
+	cmdHndl -> repoHndl 'Makes changes'
+	routePlnRepoHndl -> repoHndl 'Makes queries'
+	
+	repoHndl -> postgresDB
+	
+	ftpConnector -> ubdFTP 'Fetches UBD files'
+	ftpConnector -> eklFTP 'Posts EKL Service files'
+}
+}

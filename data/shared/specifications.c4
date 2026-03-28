@@ -1,0 +1,113 @@
+specification {
+	color light-sky #87CEFA
+
+	element dao-employee {
+		notation 'Person, dao Employee'
+		style {
+			shape person
+			color blue
+		}
+	}
+	element end-user {
+		notation 'Person, End user'
+		style {
+			shape person
+			color green
+		}
+	}
+	element softwaresystem {
+		notation 'Software System'
+		style {
+			color primary
+		}
+	}
+	element softwaresystemBoundary {
+		notation 'Software System'
+		style {
+			color primary
+			opacity 25%
+		}
+	}
+	element daoRabbitMQServer {
+		style {
+			shape queue
+			color primary
+			icon tech:rabbitmq
+		}
+		technology '[Rabbit MQ]'
+	}
+	element externalSoftwaresystem {
+		notation 'External Software System'
+		style {
+			color gray
+		}
+	}
+	element container {
+		notation 'Container'
+		style {
+			color secondary
+		}
+	}
+	element component {
+		notation 'Component'
+		style {
+			color light-sky
+		}
+	}
+	element daoone-ui {
+		notation 'Web UI, dao One'
+		technology '[Svelte]'
+		style {
+			shape browser
+		}
+	}
+	element dao-app {
+		notation 'Mobile App, dao App'
+		technology 'React Native, Android, iOS'
+		style {
+			shape mobile
+		}
+	}
+	element pakke-dao-as {
+		notation 'Web UI, pakke.dao.as'
+		technology 'React Native'
+		style {
+			shape browser
+		}		
+	}	
+	element MariaDB {
+		notation 'Database, Legacy'
+		style {
+			shape storage
+			icon ../local_icons/mariadb.svg
+			color secondary
+		}
+	}
+	element PostgreSQLDatabase {
+		style {
+			shape storage
+			icon tech:postgresql
+		}
+	}
+	element NoSQLDatabase {
+		style {
+			shape storage
+			color secondary
+			icon tech:mongodb
+		}
+	}
+	element AzureBlobStorage {
+		style {
+			shape storage
+			color secondary
+		}
+	}
+	element RabbitMQ {
+		style {
+			shape queue
+			color secondary
+			icon tech:rabbitmq
+		}
+		technology '[Rabbit MQ]'
+	}
+}

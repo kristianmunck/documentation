@@ -1,0 +1,17 @@
+views {
+	view DistributionWarehouseIntegrationServiceContext of DistributionWarehouseIntegrationService {
+		title 'Distribution Warehouse Integration Service / Context'
+		include DistributionWarehouseIntegrationService,
+				daoMessageQueue,
+				DistributionShipmentRegistryService,
+				beumerWMS
+	}
+		
+	view DistributionWarehouseIntegrationServiceComponent of DistributionWarehouseIntegrationService{
+		title 'Distribution Warehouse Integration Service / Component'
+		description '
+			This diagram shows the relations between components in the application.
+			'
+		include *
+	}
+}

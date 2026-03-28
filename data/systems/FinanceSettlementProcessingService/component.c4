@@ -1,0 +1,49 @@
+model {
+	extend FinanceSettlementProcessingService.SettlementTransactionGateway {
+		InboundTransactionHandler = component 'Inbound Transaction Handler' {
+				description 'Handling incoming transaction data and mapping to the format required by ERP system.'
+				technology '[Java Spring Boot]'
+			}
+			
+			RESTAPIController = component 'REST API Controller' {
+				description 'Handling inbound requests'
+				technology '[REST/JSON, Java SpringBoot]'
+			}
+			
+			MQController = component 'MQ Controller' {
+				description 'Handling communication with RabbitMQ'
+				technology '[AMQP, Java SpringBoot]'
+			}
+			
+			RepositoryHandler = component 'Repository Handler' {
+				description 'Handling database operations'
+				technology '[NoSQL, Java SpringBoot]'
+			}
+			
+			SettlementAggregatorDB = NoSQLDatabase 'Database' {
+				description 'Storing transaction rule templates and transaction data.'
+				technology '[NoSQL]'
+			}
+			
+			OutboundTransactionHandler = component 'Outbound Transaction Handler' {
+				description 'Publishing transaction files to ERP system'
+				technology '[Java SpringBoot]'
+			} 
+			
+			TransactionMappingAdapter = component 'Transaction Mapping Adapter' {
+				description 'Maps incoming transaction records with transaction rules'
+				technology '[JSON, Java SpringBoot]'
+			}
+			
+			InboundTransactionHandler -> RESTAPIController 
+			InboundTransactionHandler -> MQController
+			InboundTransactionHandler -> RepositoryHandler
+			
+			OutboundTransactionHandler -> RepositoryHandler
+			OutboundTransactionHandler -> MQController
+			OutboundTransactionHandler -> TransactionMappingAdapter
+			
+			
+			RepositoryHandler -> SettlementAggregatorDB
+	}	
+}

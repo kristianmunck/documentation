@@ -1,0 +1,37 @@
+views {
+	view PDAContext of ProductDeliveryAdapter {
+		title 'Product Delivery Adapter / Context'
+		include 		
+			ProductDeliveryAdapter,
+			ubdFTP,
+			eklFTP
+	}
+
+	view PDAContainer of ProductDeliveryAdapter {
+		title 'Product Delivery Adapter / Container'
+		include
+			*,
+			ubdFTP,
+			eklFTP
+	}
+
+	view PDAComponent of ProductDeliveryAdapter {
+		title 'Product Delivery Adapter / Component'
+		description '
+			This diagram shows the relations between components in the application.
+			'
+		include
+			distCtrl,
+			ftpConnector,
+			dataProviderAdpt,
+			dataConsumerAdpt,
+			routePlnRepoHndl,
+			dataFilter,
+			cmdHndl,
+			repoHndl,
+			ubdFTP,
+			eklFTP,
+			exceptionHandler,
+			postgresDB,
+	}
+}

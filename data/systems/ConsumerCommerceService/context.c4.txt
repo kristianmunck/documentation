@@ -1,0 +1,12 @@
+model {
+	ConsumerCommerceSystem = softwaresystem "Consumer Commerce System" {
+		#dao-system
+		summary 'Handles the purchase flow'
+		description 'This is the service for the e-commerce platform. It handles the purchase flow, manages order data, products and discount codes.'
+		icon:../../local_icons/application.png
+	}
+	
+	ConsumerCommerceSystem -> daoMessageQueue 'Publish/Subscribe' {
+		technology 'AMQP'
+	}
+}

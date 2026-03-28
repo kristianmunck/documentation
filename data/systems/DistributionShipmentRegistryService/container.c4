@@ -1,0 +1,66 @@
+model {
+	extend DistributionShipmentRegistryService {
+		eventGateway = container 'Event Gateway' {
+			summary 'Handling inbound/outbound events'
+			description'''
+			**Responsible for:**
+			- Listening for incoming MQ topics representing events from sorter, carrier, ordering app etc.
+			- Transforming data to internal domain format
+			- Publishing product and shipment objects
+			- Validate schemas and idempotense
+			'''
+		}
+		
+		handlingUnit = container 'Handling Unit' {
+			summary 'Handling HU information'
+			description '''
+			**Responsible for:**
+			- Owns the Handling Unit aggregate (dimensions, weight, hazmat, extAttrs)
+			- Updates Handling Unit state based on events (e.g., weight from sorter)
+			- Publishes its own lifecycle events (handlingUnitUpdated)
+
+			**Relation to Event Gateway:**
+			- Listens to logistics.domain.events.v1
+			- Responds only to events that affect the Handling Unit (e.g., HU_WEIGHT_MEASURED)
+			'''
+		}
+		
+		shipment = container 'Shipment' {
+			summary 'Handling Shipment information'
+			description '''
+			**Responsible for**
+			- Owns the Shipment aggregate
+			- Updates Shipment status based on internal events such as arrived-at-terminal
+			- Publich own lifecycle events
+			- Stores relation 1-n between Shipment and Products
+			
+			**Relation to Event Gateway**
+			- Listening to distribution.domain.events (opdater med det rigtige kønavn)
+			- Reacts *only* to event types relevant to Shipment
+			'''
+		}
+		
+		shipmentEvents = container 'Shipment Events' {
+			summary 'Collects events during a shipment'
+			description '''
+			**Responsible for:**
+			- Documenting all events and changes to the Shipment and Product
+			- Expose API for querying on event information
+			
+			**Relation to Event Gateway:**
+			- Updating history accordingly
+			'''
+		}
+		
+		eventBroker = RabbitMQ 'Internal Event Broker' {
+			description 'Distributing internal domain events'
+		}
+		
+		database = NoSQLDatabase 'No SQL Database' {
+		}
+
+		handlingUnit -> eventBroker 'publishes/subscribes'
+		shipment -> eventBroker 'publishes/subscribes'
+		shipmentEvents -> eventBroker 'subscribes'
+	}
+}

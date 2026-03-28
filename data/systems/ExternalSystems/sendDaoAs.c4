@@ -1,0 +1,9 @@
+model {	
+	sendDaoAs = externalSoftwaresystem "Send.dao.as"{
+		#external-system
+		description 'Web site for end users to sign up, login and manage own profile.'
+		style {
+			shape browser
+		}
+	}
+}

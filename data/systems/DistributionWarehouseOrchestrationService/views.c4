@@ -1,0 +1,31 @@
+views {
+	view DistributionWarehouseOrchestrationServiceContext of DistributionWarehouseOrchestrationService {
+		title 'Distribution Warehouse Orchestration Facade Service / Context'
+		include DistributionWarehouseOrchestrationService,
+				DistributionWarehouseIntegrationService,
+				DistributionShipmentRegistryService,
+				daoMessageQueue
+	}
+
+	view DistributionWarehouseOrchestrationServiceContainer of DistributionWarehouseOrchestrationService {
+		title 'Distribution Warehouse Orchestration Facade Service / Container'
+		description '
+			Shows the facade service with temporary internal ShipmentRegistryModule and legacy database.
+			Orchestrator module is permanent; ShipmentRegistryModule may be extracted depending on future decisions.
+			Gateway implementations that update old systems will be cut off after migration.
+			'
+		include DistributionWarehouseOrchestrationService,
+				DistributionWarehouseOrchestrationService.*,
+				infoHUINFO,
+				daoMessageQueue
+	}
+
+	view orchestratorModuleComponent of DistributionWarehouseOrchestrationService.orchestratorModule {
+		title 'Distribution Warehouse Orchestration Facade Service / Orchestrator Module'
+		include *,
+				DistributionWarehouseOrchestrationService.shipmentRegistryModule,
+				DistributionWarehouseOrchestrationService.shipmentRegistryDB,
+				infoHUINFO,
+				daoMessageQueue
+	}
+}

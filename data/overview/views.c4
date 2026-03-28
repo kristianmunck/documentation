@@ -1,0 +1,26 @@
+views {
+	view index {
+		title 'Services in dao IT Platform'
+		description '''
+			This diagram shows the landscape of dao IT Platform.
+		'''
+		
+		include 
+			element.tag = #dao-system,
+			element.tag = #microservice,
+			element.tag = #dao-legacy, 
+			daoMessageQueue	
+	}
+	view legacy {
+		title 'dao Legacy systems'
+		include element.tag = #dao-legacy
+	}
+	view underConstruction {
+		title 'Under Construction'
+		description 'This diagram shows dao systems and services in building phase'
+		
+		include 
+			element.tag = #under-construction,
+			daoMessageQueue
+	}
+}

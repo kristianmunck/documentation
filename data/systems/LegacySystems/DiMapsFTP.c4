@@ -1,0 +1,6 @@
+model {
+	DiMapsFTP = externalSoftwaresystem  'Dimaps FTP Server' {
+		#dao-legacy
+		description 'Dimaps i a legacy system, handling distribution data for letters and newspapers.'
+	}
+}
