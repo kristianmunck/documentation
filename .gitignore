@@ -1,0 +1,4 @@
+_local/
+*.workspace
+.vscode/mcp.json
+.claude/

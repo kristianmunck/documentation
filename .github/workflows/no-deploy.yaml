@@ -1,0 +1,8 @@
+name: No deploy
+on: [push, pull_request]
+jobs:
+  safeguard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy deaktiveret
+        run: echo "Dette repo deployes ikke til Kubernetes."
