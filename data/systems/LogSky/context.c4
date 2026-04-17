@@ -1,0 +1,21 @@
+model {
+	logSky = softwaresystem 'LogSky' {
+		#dao-system
+		summary 'Central address database for the dao IT Platform'
+		description '''
+			LogSky is the central address database in the dao IT Platform,
+			maintaining a consolidated and continuously updated registry of Danish addresses.
+
+			Address data is ingested from authoritative sources such as the Danish Address Register (DAR)
+			through the DAR Address LogSky Processor service, which calls Oracle PL/SQL stored procedures
+			to upsert address records.
+
+			After each successful write the stored procedures publish a dao Address event
+			directly to the logsky.address.queue for downstream consumption.
+		'''
+	}
+
+	logSky -> logSkyAddressQueue 'Publishes dao Address events' {
+		technology 'AMQP'
+	}
+}

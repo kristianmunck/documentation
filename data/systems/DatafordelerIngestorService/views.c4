@@ -1,0 +1,61 @@
+views {
+	view DatafordelerIngestorServiceContext of DatafordelerIngestorService {
+		title 'Datafordeler Ingestor Service / Context'
+		description '''
+			Context diagram showing the Datafordeler Ingestor Service and its interactions
+			with the Datafordeler external system, the shared AMQP queue, and downstream services.
+		'''
+		include DatafordelerIngestorService,
+				datafordeler,
+				datafordeler.darGraphQL,
+				darAddressQueue,
+				DARAddressLogSkyProcessorService,
+				logSky
+
+		autoLayout TopBottom
+
+		rank source { datafordeler }
+		rank same   { DatafordelerIngestorService, DARAddressLogSkyProcessorService }
+		rank max    { darAddressQueue, logSky }
+
+	}
+
+	view DatafordelerIngestorServiceContainer of DatafordelerIngestorService {
+		title 'Datafordeler Ingestor Service / Container'
+		include DatafordelerIngestorService,
+				DatafordelerIngestorService.*,
+				datafordeler,
+				datafordeler.darGraphQL,
+				darAddressQueue
+
+		autoLayout TopBottom
+
+		rank source { DatafordelerIngestorService }
+		rank same   { datafordeler, darAddressQueue }
+	}
+
+
+
+
+	view DatafordelerFullLoadUtilityComponent of DatafordelerIngestorService.darFullLoadUtility {
+		title 'Datafordeler Ingestor Service / DAR Full Load Utility / Components'
+		include *,
+				DatafordelerIngestorService,
+				darAddressQueue,
+				datafordeler.darGraphQL,
+				DatafordelerIngestorService.fullLoadBundleStore
+
+		autoLayout LeftRight
+	}
+
+	view DatafordelerEventConnectorComponent of DatafordelerIngestorService.darEventConnector {
+		title 'Datafordeler Ingestor Service / DAR Event Connector / Components'
+		include *,
+				DatafordelerIngestorService,
+				darAddressQueue,
+				datafordeler.darGraphQL,
+				DatafordelerIngestorService.eventConnectorState
+
+		autoLayout LeftRight
+	}
+}

@@ -1,0 +1,33 @@
+views {
+	view logSkyContext of logSky {
+		title 'LogSky / Context'
+		description '''
+			Context diagram showing LogSky, the DAR Address LogSky Processor Service that writes
+			address data via PL/SQL stored procedures, and the queue that LogSky publishes
+			dao Address events to after each write.
+		'''
+		include logSky,
+				logSky.*,
+				DARAddressLogSkyProcessorService,
+				logSkyAddressQueue
+	}
+
+	view logSkyContainer of logSky {
+		title 'LogSky / Container'
+		include logSky,
+				logSky.*,
+				logSky.logSkyDatabase.*,
+				logSkyAddressQueue
+	}
+
+	view logSkyComponent of logSky.logSkyDatabase {
+		title 'LogSky / LogSky Database / Components'
+		description 'PL/SQL stored procedures within the LogSky Oracle database.'
+		include *,
+				logSky,
+				logSky.logSkyDatabase,
+				logSkyAddressQueue
+
+		autoLayout LeftRight
+	}
+}

@@ -1,0 +1,22 @@
+model {
+	DARAddressLogSkyProcessorService = softwaresystem 'DAR Address LogSky Processor Service' {
+		#microservice
+		#under-construction
+		summary 'Processes and persists DAR address data into LogSky'
+		description '''
+			The DAR Address Processor consumes DAR Address objects from the dar.address.queue
+			and persists the address data into the LogSky central address database
+			via Oracle PL/SQL stored procedures.
+
+			**Responsibilities:**
+			- Subscribes to the dar.address.queue and consumes DAR Address objects via AMQP
+			- Transforms and validates incoming address payloads
+			- Calls Oracle PL/SQL stored procedures in LogSky to upsert address records
+		'''
+		icon ../../local_icons/microservice.png
+	}
+
+	DARAddressLogSkyProcessorService -> logSky.logSkyDatabase 'Upserts address records' {
+		technology 'PL/SQL'
+	}
+}

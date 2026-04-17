@@ -1,0 +1,34 @@
+views {
+	view DARAddressLogSkyProcessorServiceContext of DARAddressLogSkyProcessorService {
+		title 'DAR Address LogSky Processor Service / Context'
+		description '''
+			Context diagram showing the DAR Address Processor and its interactions
+			with the shared AMQP queue and the LogSky central address database.
+		'''
+		include DARAddressLogSkyProcessorService,
+				darAddressQueue,
+				DatafordelerIngestorService,
+				logSky,
+				logSky.*
+	}
+
+	view DARAddressLogSkyProcessorServiceContainer of DARAddressLogSkyProcessorService {
+		title 'DAR Address LogSky Processor Service / Container'
+		include DARAddressLogSkyProcessorService,
+				DARAddressLogSkyProcessorService.*,
+				darAddressQueue,
+				logSky,
+				logSky.*
+	}
+
+	view DARAddressLogSkyProcessorComponent of DARAddressLogSkyProcessorService.darAddressLogSkyUpdater {
+		title 'DAR Address LogSky Processor Service / DAR Address LogSky Updater / Components'
+		include *,
+				DARAddressLogSkyProcessorService,
+				darAddressQueue,
+				logSky.logSkyDatabase,
+				logSky.logSkyDatabase.*
+
+		autoLayout LeftRight
+	}
+}

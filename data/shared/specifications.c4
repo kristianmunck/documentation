@@ -48,10 +48,22 @@ specification {
 			color secondary
 		}
 	}
+	element externalContainer {
+		notation 'Container, External System'
+		style {
+			color gray
+		}
+	}
 	element component {
 		notation 'Component'
 		style {
 			color light-sky
+		}
+	}
+	element externalComponent {
+		notation 'Component, External System'
+		style {
+			color gray
 		}
 	}
 	element daoone-ui {
@@ -63,14 +75,14 @@ specification {
 	}
 	element dao-app {
 		notation 'Mobile App, dao App'
-		technology 'React Native, Android, iOS'
+		technology '[React Native, Android, iOS]'
 		style {
 			shape mobile
 		}
 	}
 	element pakke-dao-as {
 		notation 'Web UI, pakke.dao.as'
-		technology 'React Native'
+		technology '[React Native]'
 		style {
 			shape browser
 		}		
@@ -109,5 +121,23 @@ specification {
 			icon tech:rabbitmq
 		}
 		technology '[Rabbit MQ]'
+	}
+	element RedisDatabase {
+		notation 'Cache / State Store, Redis'
+		style {
+			shape storage
+			icon tech:redis
+			color secondary
+		}
+		technology '[Redis]'
+	}
+	element OracleDatabase {
+		notation 'Database, Oracle'
+		style {
+			shape storage
+			icon tech:oracle
+			color secondary
+		}
+		technology '[Oracle DB]'
 	}
 }

@@ -1,0 +1,194 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "DaoAddressDto",
+  "title": "DaoAddressDto",
+  "description": "Internal JSON document published to logsky.address.queue directly by the LogSky Oracle stored procedures (UPSERT and DELETE) after each successful address write. Composed from the LogSky address record at the time of the write. The 'enhedsadresse' section is null until the LogSky unit address project makes floor and door fields available.",
+  "type": "object",
+  "required": ["eventType", "id", "husnummertekst", "aarsagsKode", "oprettetDato", "rettetDato", "adgangspunkt", "vej", "enhedsadresse"],
+  "additionalProperties": false,
+
+  "properties": {
+    "eventType": {
+      "type": "string",
+      "enum": ["dao.address.created", "dao.address.updated", "dao.address.deleted"],
+      "description": "Event type determined by the LogSky Address Publish Service from HUSNUMRE metadata. 'dao.address.created': OPRETTET_DATO > last poll and RETTET_DATO = OPRETTET_DATO. 'dao.address.updated': RETTET_DATO > last poll and AKTIV = 1. 'dao.address.deleted': RETTET_DATO > last poll and AKTIV = 0. Used as the AMQP routing key."
+    },
+
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Stable identifier for this access address. From HUSNUMRE.ID — assumed to store the stable DAR Husnummer UUID (Identifikation / id_lokalId) that persists across versions. Use as the reference key in downstream databases."
+    },
+
+    "husnummertekst": {
+      "type": ["string", "null"],
+      "examples": ["48A", "12", "3B"],
+      "description": "House number including LITRA letter suffix (e.g. '48A'). From HUSNUMRE.HUS_NR. Null in rare cases."
+    },
+
+    "aarsagsKode": {
+      "type": ["string", "null"],
+      "description": "Business event / reason code for this change. From HUSNUMRE.AARSAGS_KODE. Corresponds to DAR_Husnummer.forretningshændelse. Examples: 'Oprettelse', 'Adressepunkt'."
+    },
+
+    "stedbetegnelse": {
+      "type": ["string", "null"],
+      "description": "Supplementary town name (e.g. a named area within a municipality). From HUSNUMRE.STEDBETEGNELSE. Null when no supplementary town name applies."
+    },
+
+    "opgang": {
+      "type": ["string", "null"],
+      "description": "Entrance or stairwell designation. From HUSNUMRE.OPGANG. Null for DAR-sourced records (DAR has no entrance field). May be populated for records from other sources."
+    },
+
+    "oprettetDato": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Creation timestamp of the LogSky record. From HUSNUMRE.OPRETTET_DATO. Used together with RETTET_DATO to determine the event type during polling."
+    },
+
+    "rettetDato": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Last changed timestamp of the LogSky record. From HUSNUMRE.RETTET_DATO. The polling query selects records where this value exceeds the last poll timestamp."
+    },
+
+    "adgangspunkt": {
+      "type": "object",
+      "description": "Geographic access point for this address. Joined from GEOPUNKTER via HUSNUMRE.GEOP_ID. Both UTM32 (EPSG:25832) and WGS84 coordinates are included — LogSky stores both projections after the DAR Address LogSky Processor Service performed the EPSG:25832 → WGS84 transformation on ingest.",
+      "required": ["xKoordinat", "yKoordinat", "laengdegrad", "breddegrad"],
+      "additionalProperties": false,
+      "properties": {
+        "xKoordinat": {
+          "type": "number",
+          "description": "Easting in EPSG:25832 (UTM Zone 32N / ETRS89). From GEOPUNKTER.X_KOORDINAT."
+        },
+        "yKoordinat": {
+          "type": "number",
+          "description": "Northing in EPSG:25832 (UTM Zone 32N / ETRS89). From GEOPUNKTER.Y_KOORDINAT."
+        },
+        "laengdegrad": {
+          "type": "number",
+          "description": "Longitude in WGS84 (decimal degrees). From GEOPUNKTER.LAENGDEGRAD. Derived by the DAR Address LogSky Processor Service from the EPSG:25832 coordinates on ingest."
+        },
+        "breddegrad": {
+          "type": "number",
+          "description": "Latitude in WGS84 (decimal degrees). From GEOPUNKTER.BREDDEGRAD. Derived by the DAR Address LogSky Processor Service from the EPSG:25832 coordinates on ingest."
+        }
+      }
+    },
+
+    "vej": {
+      "type": "object",
+      "description": "Road and municipality data. Joined from GADER via HUSNUMRE.GADE_ID and from CPR_KOMMUNE_VEJ_KODER via HUSNUMRE.CKVK_ID.",
+      "required": ["gadenavn", "kommunekode", "ckvkId"],
+      "additionalProperties": false,
+      "properties": {
+        "gadenavn": {
+          "type": ["string", "null"],
+          "description": "Full street name. From GADER.GADENAVN. Corresponds to DAR_NavngivenVej.vejnavn."
+        },
+        "kommunekode": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}$",
+          "examples": ["0101", "0751"],
+          "description": "4-digit municipality code. From CPR_KOMMUNE_VEJ_KODER.KOMMUNEKODE."
+        },
+        "ckvkId": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "examples": ["0101-2046"],
+          "description": "CPR road reference encoded as 'kommunekode-vejkode'. From HUSNUMRE.CKVK_ID (FK to CPR_KOMMUNE_VEJ_KODER). Bridge between LogSky and the CPR road coding system."
+        }
+      }
+    },
+
+    "enhedsadresse": {
+      "type": ["object", "null"],
+      "description": "Unit address fields (floor and door designation). Null until the LogSky unit address project makes etagebetegnelse and doerbetegnelse available in LogSky. When populated, sourced from the future LogSky unit address tables.",
+      "required": ["etagebetegnelse", "doerbetegnelse"],
+      "additionalProperties": false,
+      "properties": {
+        "etagebetegnelse": {
+          "type": ["string", "null"],
+          "examples": ["st", "kl", "1", "2"],
+          "description": "Floor designation. 'st' = ground floor, 'kl' = basement. Null when not applicable or when the unit address project data is unavailable."
+        },
+        "doerbetegnelse": {
+          "type": ["string", "null"],
+          "examples": ["th", "tv", "mf", "1", "2", "a109"],
+          "description": "Door / apartment designation. 'th' = right, 'tv' = left, 'mf' = middle, or numeric/alphanumeric identifier. Null when not applicable or when the unit address project data is unavailable."
+        }
+      }
+    }
+  },
+
+  "examples": [
+    {
+      "eventType": "dao.address.created",
+      "id": "0a3f5088-b22d-32b8-e044-0003ba298018",
+      "husnummertekst": "48A",
+      "aarsagsKode": "Oprettelse",
+      "stedbetegnelse": null,
+      "opgang": null,
+      "oprettetDato": "2021-09-10T09:21:00.193+02:00",
+      "rettetDato": "2021-09-10T09:21:00.193+02:00",
+      "adgangspunkt": {
+        "xKoordinat": 723014.85,
+        "yKoordinat": 6178059.46,
+        "laengdegrad": 12.5683,
+        "breddegrad": 55.6761
+      },
+      "vej": {
+        "gadenavn": "Hovedgaden",
+        "kommunekode": "0101",
+        "ckvkId": "0101-2046"
+      },
+      "enhedsadresse": null
+    },
+    {
+      "eventType": "dao.address.updated",
+      "id": "0a3f5088-b22d-32b8-e044-0003ba298018",
+      "husnummertekst": "48A",
+      "aarsagsKode": "Adressepunkt",
+      "stedbetegnelse": null,
+      "opgang": null,
+      "oprettetDato": "2021-09-10T09:21:00.193+02:00",
+      "rettetDato": "2023-04-01T14:05:22.000+02:00",
+      "adgangspunkt": {
+        "xKoordinat": 723021.10,
+        "yKoordinat": 6178063.22,
+        "laengdegrad": 12.5691,
+        "breddegrad": 55.6764
+      },
+      "vej": {
+        "gadenavn": "Hovedgaden",
+        "kommunekode": "0101",
+        "ckvkId": "0101-2046"
+      },
+      "enhedsadresse": null
+    },
+    {
+      "eventType": "dao.address.deleted",
+      "id": "1b5c6199-c33e-43c9-f155-1114cb309139",
+      "husnummertekst": "12B",
+      "aarsagsKode": "Nedlæggelse",
+      "stedbetegnelse": null,
+      "opgang": null,
+      "oprettetDato": "2018-03-15T08:00:00.000+01:00",
+      "rettetDato": "2023-11-20T10:30:00.000+01:00",
+      "adgangspunkt": {
+        "xKoordinat": 722988.44,
+        "yKoordinat": 6177998.11,
+        "laengdegrad": 12.5651,
+        "breddegrad": 55.6707
+      },
+      "vej": {
+        "gadenavn": "Bakkevej",
+        "kommunekode": "0751",
+        "ckvkId": "0751-0312"
+      },
+      "enhedsadresse": null
+    }
+  ]
+}

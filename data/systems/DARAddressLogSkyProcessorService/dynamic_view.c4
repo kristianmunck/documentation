@@ -1,0 +1,46 @@
+views {
+	dynamic view DARAddressLogSkyProcessorRuntimeFlow {
+		variant sequence
+
+		title 'DAR Address LogSky Processor Service / DAR Address LogSky Updater / Runtime Flow'
+		description 'Processing of a single DAR Address event from queue consumption through DTO mapping to LogSky persistence via PL/SQL stored procedures.'
+
+		darAddressQueue -> DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.darAddressQueueConsumer 'Push DAR Address message' {
+			technology 'AMQP'
+			notes '''
+				Message payload:
+				- Full DAR Address JSON document
+				- `eventaction` (i / u / d)
+				  - **i** — insert
+				  - **u** — update
+				  - **d** — delete
+			'''
+		}
+
+		DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.darAddressQueueConsumer -> DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.darAddressDtoMapper 'Pass deserialized address object and eventaction'
+
+		DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.darAddressDtoMapper -> DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.logSkyAddressRepository 'Pass Oracle DTO and eventaction' {
+			notes 'DTO fields match the parameter signature of the LogSky PL/SQL stored procedures.'
+		}
+
+		DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.logSkyAddressRepository -> logSky.logSkyDatabase.darAddressUpsertProc 'Call UPSERT stored procedure' {
+			technology 'JDBC, PL/SQL'
+			notes '''
+				**eventaction i or u (insert or update):**
+				Executes an Oracle MERGE INTO statement.
+				Idempotent — inserts the record if it does not exist, updates it otherwise.
+				Safe for full-load re-delivery.
+			'''
+		}
+		DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.logSkyAddressRepository <- logSky.logSkyDatabase.darAddressUpsertProc 'Confirm upsert complete'
+
+		DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.logSkyAddressRepository -> logSky.logSkyDatabase.darAddressDeleteProc 'Call DELETE stored procedure' {
+			technology 'JDBC, PL/SQL'
+			notes '''
+				**eventaction d (delete):**
+				Removes the address record identified by the incoming DAR ID from LogSky.
+			'''
+		}
+		DARAddressLogSkyProcessorService.darAddressLogSkyUpdater.logSkyAddressRepository <- logSky.logSkyDatabase.darAddressDeleteProc 'Confirm delete complete'
+	}
+}

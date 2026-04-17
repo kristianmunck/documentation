@@ -1,0 +1,278 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "DarAddressDto",
+  "title": "DarAddressDto",
+  "description": "Internal JSON document published to dar.address.queue by Datafordeler Ingestor Service and consumed by DAR Address LogSky Processor Service. Composes one flat address object from multiple DAR entities (Husnummer, Adresse, Adressepunkt, NavngivenVej, Postnummer) while preserving the stable DAR identifier (id / Identifikation) on each sub-object for future reference. The 'adresse' section is null for Husnummer events and populated for Adresse events.",
+  "type": "object",
+  "required": ["eventaction", "entityname", "husnummer", "adresse"],
+  "additionalProperties": false,
+
+  "properties": {
+    "eventaction": {
+      "type": "string",
+      "enum": ["i", "u", "d"],
+      "description": "DAR event action from DAR_Events.eventaction. 'i' = insert, 'u' = update, 'd' = delete. Drives stored procedure routing in the Oracle processor: i/u → UPSERT (MERGE INTO), d → DELETE."
+    },
+    "entityname": {
+      "type": "string",
+      "enum": ["Husnummer", "Adresse"],
+      "description": "DAR entity type that triggered the event, from DAR_Events.entityname. Determines which DAR entities are fetched and whether the 'adresse' section is populated."
+    },
+
+    "husnummer": {
+      "type": "object",
+      "description": "Access address data (adgangsadresse). Always populated. Sourced primarily from DAR_Husnummer with nested data from DAR_Adressepunkt, DAR_NavngivenVej, and DAR_Postnummer.",
+      "required": [
+        "id", "adgangsadressebetegnelse", "vejmidte", "status",
+        "virkningFra", "virkningTil", "forretningshaendelse",
+        "kommunekode", "adgangspunkt", "navngivenVej", "postnummer", "supplerendeBynavn"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Stable DAR business identifier for this access address. From DAR_Husnummer.id (Identifikation / id_lokalId). Persists across versions — use this as the reference key in databases, not datafordelerRowId."
+        },
+        "husnummertekst": {
+          "type": ["string", "null"],
+          "examples": ["48A", "12", "3B"],
+          "description": "House number including LITRA letter suffix (e.g. '48A'). The letter is part of this field — there is no separate LITRA field in DAR. From DAR_Husnummer.husnummertekst (0..1 in domain model — may be null for certain address types). Maps to LogSky HUSNUMRE.HUS_NR."
+        },
+        "adgangsadressebetegnelse": {
+          "type": "string",
+          "examples": ["Hovedgaden 48A, 2100 København Ø"],
+          "description": "Full human-readable access address string composed of street name, house number, postal code, and optional supplementary city name. From DAR_Husnummer.adgangsadressebetegnelse."
+        },
+        "vejmidte": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9]{4}-[0-9]{4}$",
+          "examples": ["0101-2046"],
+          "description": "Municipality code and CPR road code encoded as 'kommunekode-vejkode' (e.g. '0101-2046'). From DAR_Husnummer.vejmidte. Bridge between DAR and the CPR road coding system. Maps to LogSky HUSNUMRE.CKVK_ID (FK to CPR_KOMMUNE_VEJ_KODER). Marked 0..1 in domain model."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["gyldig", "nedlagt", "foreløbig"],
+          "description": "Lifecycle status of the access address. From DAR_Husnummer.status (Livscyklus). Maps to LogSky HUSNUMRE.AKTIV: 'gyldig' → 1, 'nedlagt' → 0, 'foreløbig' → 1."
+        },
+        "virkningFra": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Validity start timestamp (bitemporality). From DAR_Husnummer.virkningFra."
+        },
+        "virkningTil": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Validity end timestamp (bitemporality). From DAR_Husnummer.virkningTil. Null when the access address is currently active."
+        },
+        "forretningshaendelse": {
+          "type": "string",
+          "description": "Business event / reason code for this change. From DAR_Husnummer.forretningshændelse. Maps to LogSky HUSNUMRE.AARSAGS_KODE."
+        },
+        "kommunekode": {
+          "type": "string",
+          "pattern": "^[0-9]{4}$",
+          "examples": ["0101", "0751"],
+          "description": "4-digit municipality code. Derived from DAR_Husnummer.kommuneinddeling association. Used for routing and as the municipality part of vejmidte."
+        },
+        "adgangspunkt": {
+          "type": "object",
+          "description": "Geographic access point for this house number. Fetched from DAR_Adressepunkt via DAR_Husnummer.adgangspunkt reference. Coordinates are carried as-is from DAR in EPSG:25832 (UTM Zone 32N). Coordinate transformation to WGS84 is the responsibility of each consuming processor — it is not performed by the ingestor.",
+          "required": ["id", "xKoordinat", "yKoordinat"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Stable DAR identifier for this geographic point. From DAR_Adressepunkt.id (Identifikation)."
+            },
+            "xKoordinat": {
+              "type": "number",
+              "description": "Easting in EPSG:25832 (UTM Zone 32N / ETRS89). From DAR_Adressepunkt.position WKT X component."
+            },
+            "yKoordinat": {
+              "type": "number",
+              "description": "Northing in EPSG:25832 (UTM Zone 32N / ETRS89). From DAR_Adressepunkt.position WKT Y component."
+            }
+          }
+        },
+        "navngivenVej": {
+          "type": ["object", "null"],
+          "description": "Named road data. Fetched via secondary DAR_NavngivenVej query using the UUID reference from DAR_Husnummer.navngivenVej. Null in the rare case where no named road is associated.",
+          "required": ["id", "vejnavn"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Stable DAR identifier for this named road. From DAR_NavngivenVej.id (Identifikation). Maps to LogSky HUSNUMRE.GADE_ID (FK to GADER) — confirm with Oracle colleague whether GADER.ID stores this UUID directly."
+            },
+            "vejnavn": {
+              "type": "string",
+              "description": "Full road name. From DAR_NavngivenVej.vejnavn. Maps to LogSky POSTNUMRE_GADER_PERIODER.GADENAVN."
+            },
+            "vejadresseringsnavn": {
+              "type": ["string", "null"],
+              "description": "Abbreviated road name, max 20 characters. From DAR_NavngivenVej.vejadresseringsnavn. For use when vejnavn exceeds a target column's width."
+            }
+          }
+        },
+        "postnummer": {
+          "type": "object",
+          "description": "Postal code data. Fetched from DAR_Postnummer via DAR_Husnummer.postnummer reference.",
+          "required": ["id", "postnr", "navn"],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Stable DAR identifier for this postal code. From DAR_Postnummer.id (Identifikation). Maps to LogSky POSTNUMRE_GADER_PERIODER.POST_ID."
+            },
+            "postnr": {
+              "type": "string",
+              "pattern": "^[0-9]{4}$",
+              "examples": ["2100", "8000"],
+              "description": "4-digit Danish postal code. From DAR_Postnummer.postnr."
+            },
+            "navn": {
+              "type": "string",
+              "examples": ["København Ø", "Aarhus C"],
+              "description": "Postal district name (postdistrikt). From DAR_Postnummer.navn."
+            }
+          }
+        },
+        "supplerendeBynavn": {
+          "type": ["string", "null"],
+          "description": "Supplementary town name (e.g. a named area within a municipality). Resolved from DAR_Husnummer.supplerendeBynavn association to SupplerendeBynavn.navn. Maps to LogSky HUSNUMRE.STEDBETEGNELSE. Null when no supplementary town name applies."
+        }
+      }
+    },
+
+    "adresse": {
+      "type": ["object", "null"],
+      "description": "Unit address data (enhedsadresse). Null for entityname='Husnummer' events. Populated for entityname='Adresse' events. Sourced from DAR_Adresse. NOT used by the current Oracle/LogSky processor — consumed by the future unit address processor. Unit-level status is independent of the parent husnummer.status: a unit can be 'nedlagt' while the access address remains 'gyldig'.",
+      "required": [
+        "id", "adressebetegnelse", "status",
+        "virkningFra", "virkningTil", "forretningshaendelse"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Stable DAR business identifier for this unit address. From DAR_Adresse.id (Identifikation / id_lokalId). Use as reference key in databases."
+        },
+        "adressebetegnelse": {
+          "type": "string",
+          "examples": ["Hovedgaden 48A, 1. th, 2100 København Ø"],
+          "description": "Full human-readable formatted unit address string. From DAR_Adresse.adressebetegnelse."
+        },
+        "etagebetegnelse": {
+          "type": ["string", "null"],
+          "examples": ["st", "kl", "1", "2"],
+          "description": "Floor designation. From DAR_Adresse.etagebetegnelse. 'st' = ground floor, 'kl' = basement. Null when no floor designation applies (e.g. single-unit building)."
+        },
+        "doerbetegnelse": {
+          "type": ["string", "null"],
+          "examples": ["th", "tv", "mf", "1", "2", "a109"],
+          "description": "Door / apartment designation. From DAR_Adresse.dørbetegnelse. 'th' = right, 'tv' = left, 'mf' = middle, or numeric/alphanumeric identifier. Null when no door designation applies."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["gyldig", "nedlagt", "foreløbig"],
+          "description": "Lifecycle status of the unit address. From DAR_Adresse.status (Livscyklus). Independent of husnummer.status — required for delivery planning: do not attempt delivery to a 'nedlagt' unit even if the access address is 'gyldig'."
+        },
+        "virkningFra": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Validity start timestamp for the unit address (bitemporality). From DAR_Adresse.virkningFra. Independent of husnummer.virkningFra."
+        },
+        "virkningTil": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "Validity end timestamp for the unit address (bitemporality). From DAR_Adresse.virkningTil. Null when the unit address is currently active."
+        },
+        "forretningshaendelse": {
+          "type": "string",
+          "description": "Business event / reason code for the unit address change. From DAR_Adresse.forretningshændelse. Independent of husnummer.forretningshaendelse."
+        }
+      }
+    }
+  },
+
+  "examples": [
+    {
+      "eventaction": "i",
+      "entityname": "Adresse",
+      "husnummer": {
+        "id": "0a3f5088-b22d-32b8-e044-0003ba298018",
+        "husnummertekst": "48A",
+        "adgangsadressebetegnelse": "Hovedgaden 48A, 2100 København Ø",
+        "vejmidte": "0101-2046",
+        "status": "gyldig",
+        "virkningFra": "2021-09-10T09:21:00.193+02:00",
+        "virkningTil": null,
+        "forretningshaendelse": "Oprettelse",
+        "kommunekode": "0101",
+        "adgangspunkt": {
+          "id": "1b4f6099-c33e-43c9-f155-1114cb309129",
+          "xKoordinat": 723014.85,
+          "yKoordinat": 6178059.46
+        },
+        "navngivenVej": {
+          "id": "2c5g7100-d44f-54d0-g266-2225dc410230",
+          "vejnavn": "Hovedgaden",
+          "vejadresseringsnavn": "Hovedgaden"
+        },
+        "postnummer": {
+          "id": "3d6h8211-e55g-65e1-h377-3336ed521341",
+          "postnr": "2100",
+          "navn": "København Ø"
+        },
+        "supplerendeBynavn": null
+      },
+      "adresse": {
+        "id": "4e7i9322-f66h-76f2-i488-4447fe632452",
+        "adressebetegnelse": "Hovedgaden 48A, 1. th, 2100 København Ø",
+        "etagebetegnelse": "1",
+        "doerbetegnelse": "th",
+        "status": "gyldig",
+        "virkningFra": "2021-09-10T09:21:00.193+02:00",
+        "virkningTil": null,
+        "forretningshaendelse": "Oprettelse"
+      }
+    },
+    {
+      "eventaction": "u",
+      "entityname": "Husnummer",
+      "husnummer": {
+        "id": "0a3f5088-b22d-32b8-e044-0003ba298018",
+        "husnummertekst": "48A",
+        "adgangsadressebetegnelse": "Hovedgaden 48A, 2100 København Ø",
+        "vejmidte": "0101-2046",
+        "status": "gyldig",
+        "virkningFra": "2021-09-10T09:21:00.193+02:00",
+        "virkningTil": null,
+        "forretningshaendelse": "Adressepunkt",
+        "kommunekode": "0101",
+        "adgangspunkt": {
+          "id": "1b4f6099-c33e-43c9-f155-1114cb309129",
+          "xKoordinat": 723021.10,
+          "yKoordinat": 6178063.22
+        },
+        "navngivenVej": {
+          "id": "2c5g7100-d44f-54d0-g266-2225dc410230",
+          "vejnavn": "Hovedgaden",
+          "vejadresseringsnavn": "Hovedgaden"
+        },
+        "postnummer": {
+          "id": "3d6h8211-e55g-65e1-h377-3336ed521341",
+          "postnr": "2100",
+          "navn": "København Ø"
+        },
+        "supplerendeBynavn": null
+      },
+      "adresse": null
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+views {
+	dynamic view DatafordelerEventConnectorStartupSequence {
+		variant sequence
+
+		title 'Datafordeler Ingestor Service / DAR Event Connector / Startup Sequence'
+		description 'Startup and recovery process of the DAR Event Connector, from pod start to active GraphQL subscription.'
+
+		kubernetes -> DatafordelerIngestorService.darEventConnector 'Start pod'
+
+		DatafordelerIngestorService.darEventConnector -> DatafordelerIngestorService.eventConnectorState 'Request last processed event ID'
+		DatafordelerIngestorService.darEventConnector <- DatafordelerIngestorService.eventConnectorState 'Return last event ID' {
+			notes '''
+				**First time run (no event ID stored):**
+				Proceed directly to establishing the WebSocket connection.
+
+				**Recovery after downtime (event ID exists):**
+				Query all missed events from Datafordeler before connecting.
+			'''
+		}
+
+		DatafordelerIngestorService.darEventConnector -> datafordeler.darGraphQL 'Query DAR_Events where eventId > stored value' {
+			notes 'Recovery path only: fetches all events missed during downtime.'
+			technology 'GraphQL, HTTPS'
+		}
+		DatafordelerIngestorService.darEventConnector <- datafordeler.darGraphQL 'Return list of missed events' {
+			notes 'Each missed event is processed in order through the Runtime Flow. When all missed events are processed, proceed to establishing the WebSocket connection.'
+		}
+
+		DatafordelerIngestorService.darEventConnector -> datafordeler.darGraphQL 'Open WebSocket connection' {
+			technology 'WebSocket, HTTPS'
+		}
+		DatafordelerIngestorService.darEventConnector -> datafordeler.darGraphQL 'Send GraphQL subscription on DAR_Events' {
+			technology 'GraphQL Subscriptions'
+		}
+		DatafordelerIngestorService.darEventConnector <- datafordeler.darGraphQL 'Subscription active — ready to receive events'
+	}
+
+	dynamic view DatafordelerEventConnectorRuntimeFlow {
+		variant sequence
+
+		title 'Datafordeler Ingestor Service / DAR Event Connector / Runtime Flow'
+		description 'Processing of a single DAR event from WebSocket push through to queue publication and event ID persistence.'
+
+		datafordeler.darGraphQL -> DatafordelerIngestorService.darEventConnector.darGraphQLSubscriptionClient 'Push event via open WebSocket' {
+			technology 'WebSocket, GraphQL Subscriptions'
+			notes '''
+				DAR_Events payload fields:
+				- `entityname` — entity type: "Husnummer" or "Adresse"
+				- `eventaction` — operation: i (insert) / u (update) / d (delete)
+				- `eventid` — monotonically increasing sequence ID; persisted to Redis for recovery
+				- `object_datafordelerRowId` — version-specific row ID of the changed entity; used to fetch the exact entity version from DAR GraphQL. **Not** the stable business key.
+				- `object_datafordelerRowVersion` — version number of the changed entity
+
+				**WebSocket drop at any point:**
+				Subscription Client attempts reconnect with exponential backoff.
+				On success: trigger Startup Sequence to catch missed events.
+				On max retries exceeded: log error and alert Kubernetes liveness probe.
+			'''
+		}
+
+		DatafordelerIngestorService.darEventConnector.darGraphQLSubscriptionClient -> DatafordelerIngestorService.darEventConnector.darEntityQueryHandler 'Pass entityname, object_datafordelerRowId and object_datafordelerRowVersion'
+
+		DatafordelerIngestorService.darEventConnector.darEntityQueryHandler -> datafordeler.darGraphQL 'Fetch full entity data' {
+			technology 'GraphQL, HTTPS'
+			notes '''
+				Uses `object_datafordelerRowId` to fetch the specific changed version from DAR GraphQL.
+
+				Fetches vary by `entityname`:
+				- **"Husnummer":** DAR_Husnummer + DAR_Adressepunkt (coordinates) + DAR_NavngivenVej (secondary fetch — road name) + DAR_Postnummer
+				- **"Adresse":** DAR_Adresse + parent DAR_Husnummer (with the above)
+
+				Each entity response contains its stable `id` (Identifikation) — the persistent business key used as reference in the DTO, distinct from the version-specific `datafordelerRowId`.
+
+				**On failure:**
+				Retry up to 3 times with exponential backoff.
+				If all retries fail: place event on dead letter queue and stop processing this event.
+			'''
+		}
+		DatafordelerIngestorService.darEventConnector.darEntityQueryHandler <- datafordeler.darGraphQL 'Return full entity data'
+
+		DatafordelerIngestorService.darEventConnector.darGraphQLSubscriptionClient <- DatafordelerIngestorService.darEventConnector.darEntityQueryHandler 'Return composed entity data and eventaction'
+
+		DatafordelerIngestorService.darEventConnector.darGraphQLSubscriptionClient -> DatafordelerIngestorService.darEventConnector.darAddressMapper 'Pass composed entity data and eventaction'
+
+		DatafordelerIngestorService.darEventConnector.darAddressMapper -> DatafordelerIngestorService.darEventConnector.darAddressEventPublisher 'Pass DarAddressDto and eventaction' {
+			notes '''
+				Address Mapper performs the following before handing off:
+				1. Extracts the stable `id` (Identifikation) from each DAR entity — the persistent business key used as reference in databases, not the version-specific `datafordelerRowId`
+				2. Transforms the GraphQL response into the internal DarAddressDto structure (`husnummer` + `adresse` sections)
+				3. Carries access point coordinates as-is from DAR in EPSG:25832 (`xKoordinat` / `yKoordinat`) — coordinate transformation to WGS84 is the responsibility of each consuming processor, not the ingestor
+				4. Sets `eventaction` (i / u / d) from the original event
+			'''
+		}
+
+		DatafordelerIngestorService.darEventConnector.darAddressEventPublisher -> darAddressQueue 'Publish message' {
+			technology 'AMQP'
+			notes 'Routing key: `dar-address-updated`'
+		}
+		DatafordelerIngestorService.darEventConnector.darAddressEventPublisher <- darAddressQueue 'Confirm message received and stored'
+
+		DatafordelerIngestorService.darEventConnector.darGraphQLSubscriptionClient <- DatafordelerIngestorService.darEventConnector.darAddressEventPublisher 'Confirm successful publish'
+
+		DatafordelerIngestorService.darEventConnector.darGraphQLSubscriptionClient -> DatafordelerIngestorService.darEventConnector.eventStateRepository 'Store processed eventid'
+		DatafordelerIngestorService.darEventConnector.eventStateRepository -> DatafordelerIngestorService.eventConnectorState 'Persist eventid to Redis'
+	}
+
+	dynamic view DatafordelerFullLoadSequence {
+		variant sequence
+
+		title 'Datafordeler Ingestor Service / DAR Full Load Utility / Full Load Sequence'
+		description 'End-to-end flow of a full load run — from API trigger through fetch-checkpoint-process cycles until all DAR entities are published.'
+
+		// ── Trigger ──────────────────────────────────────────────────────────
+		DatafordelerIngestorService.darFullLoadUtility.fullLoadApiController -> DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository 'Clear existing bundles' {
+			notes 'Each new API call starts fresh — all previous bundle data is deleted before the run begins.'
+		}
+		DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository -> DatafordelerIngestorService.fullLoadBundleStore 'Delete all bundles' {
+			technology 'JDBC'
+		}
+		DatafordelerIngestorService.darFullLoadUtility.fullLoadApiController -> DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator 'Start full load from first cursor'
+
+		// ── Fetch bundle ─────────────────────────────────────────────────────
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator -> DatafordelerIngestorService.darFullLoadUtility.darGraphQLPaginationClient 'Fetch next bundle of pages' {
+			notes 'Repeats until no more pages are returned. Each bundle covers N pages of DAR entities.'
+		}
+		DatafordelerIngestorService.darFullLoadUtility.darGraphQLPaginationClient -> datafordeler.darGraphQL 'Query page of DAR entities (cursor-based)' {
+			technology 'GraphQL, HTTPS'
+			notes 'Retries current page with exponential backoff on connection loss or transient error.'
+		}
+		DatafordelerIngestorService.darFullLoadUtility.darGraphQLPaginationClient <- datafordeler.darGraphQL 'Return page entities'
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator <- DatafordelerIngestorService.darFullLoadUtility.darGraphQLPaginationClient 'Return bundle of entities'
+
+		// ── Persist bundle ───────────────────────────────────────────────────
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator -> DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository 'Persist bundle (status: PENDING)'
+		DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository -> DatafordelerIngestorService.fullLoadBundleStore 'Insert bundle' {
+			technology 'JDBC'
+		}
+
+		// ── Process bundle ───────────────────────────────────────────────────
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator -> DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository 'Mark bundle PROCESSING'
+		DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository -> DatafordelerIngestorService.fullLoadBundleStore 'Update bundle status' {
+			technology 'JDBC'
+		}
+
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator -> DatafordelerIngestorService.darFullLoadUtility.darAddressMapper 'Map each entity in bundle' {
+			notes '''
+				Repeats for each entity in the bundle.
+				Sets eventaction = "i" (insert) for all records.
+
+				**On AMQP failure:** the exact failing entity is known from the bundle;
+				retry from that point without re-fetching from Datafordeler.
+
+				**On process crash:** the bundle remains in PROCESSING status in the store.
+				The Load Orchestrator can resume from the last unprocessed bundle on restart.
+			'''
+		}
+		DatafordelerIngestorService.darFullLoadUtility.darAddressMapper -> DatafordelerIngestorService.darFullLoadUtility.darAddressEventPublisher 'Pass mapped address document'
+		DatafordelerIngestorService.darFullLoadUtility.darAddressEventPublisher -> darAddressQueue 'Publish address event' {
+			technology 'AMQP'
+			notes 'Routing key: dar-address-updated'
+		}
+		DatafordelerIngestorService.darFullLoadUtility.darAddressEventPublisher <- darAddressQueue 'Confirm message received and stored'
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator <- DatafordelerIngestorService.darFullLoadUtility.darAddressEventPublisher 'Entity published successfully'
+
+		// ── Mark bundle done, advance to next ────────────────────────────────
+		DatafordelerIngestorService.darFullLoadUtility.loadOrchestrator -> DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository 'Mark bundle DONE'
+		DatafordelerIngestorService.darFullLoadUtility.bundleStoreRepository -> DatafordelerIngestorService.fullLoadBundleStore 'Update bundle status' {
+			technology 'JDBC'
+			notes 'Loop continues — Load Orchestrator fetches the next bundle until no more pages are returned.'
+		}
+	}
+}

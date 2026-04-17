@@ -1,0 +1,16 @@
+model {
+	logSkyAddressQueue = RabbitMQ 'logsky.address.queue' {
+		summary 'AMQP queue distributing dao Address events to downstream consumers'
+		description '''
+			Dedicated AMQP message queue hosted on the shared RabbitMQ infrastructure.
+			Published to directly by the LogSky Oracle stored procedures (UPSERT and DELETE)
+			after each successful address write — no separate polling service is needed.
+
+			Routing keys:
+			- dao.address.created — new address record written (UPSERT, insert path)
+			- dao.address.updated — existing record changed (UPSERT, update path)
+			- dao.address.deleted — record removed (DELETE procedure)
+		'''
+		technology '[RabbitMQ, AMQP]'
+	}
+}

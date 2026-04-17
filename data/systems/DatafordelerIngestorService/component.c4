@@ -1,0 +1,154 @@
+model {
+	extend DatafordelerIngestorService.darFullLoadUtility {
+		fullLoadApiController = component 'Full Load API Controller' {
+			summary 'REST endpoint that triggers the full load — clears bundle store and starts fresh'
+			description '''
+				Exposes a REST API that initiates the full load on demand.
+				Each call clears any existing bundles from the store and starts from the first page,
+				ensuring a complete and clean full load regardless of any previous runs.
+				Delegates orchestration to the Load Orchestrator.
+			'''
+			technology '[REST, HTTPS]'
+		}
+
+		loadOrchestrator = component 'Load Orchestrator' {
+			summary 'Drives the fetch-persist-process loop until all DAR entities are ingested'
+			description '''
+				Coordinates the full load cycle: instructs the Pagination Client to fetch the next
+				bundle of pages, persists the bundle via the Bundle Store Repository, then processes
+				each entity in sequence through the mapper and publisher.
+				Marks each bundle DONE after successful publishing, then advances to the next.
+				On restart, can resume from the last unprocessed bundle within the same run.
+			'''
+		}
+
+		darGraphQLPaginationClient = component 'DAR GraphQL Pagination Client' {
+			summary 'Fetches bundles of DAR entity pages using cursor-based pagination'
+			description '''
+				Queries the Datafordeler GraphQL API sequentially using cursor-based pagination.
+				Always begins from the first cursor on a new run.
+				Retries the current page with exponential backoff on connection loss or transient errors.
+				Returns each bundle of pages to the Load Orchestrator for persistence.
+			'''
+			technology '[GraphQL, HTTPS]'
+		}
+
+		bundleStoreRepository = component 'Bundle Store Repository Handler' {
+			summary 'Spring Data JPA repository persisting raw bundles and tracking processing status'
+			description '''
+				Manages all reads and writes to the Full Load Bundle Store (PostgreSQL).
+				Persists raw fetched bundles with status PENDING, updates status to
+				PROCESSING while entities are being published, and marks bundles DONE or FAILED.
+				Enables the Load Orchestrator to resume from the last unprocessed bundle after a crash.
+			'''
+			technology '[Spring Data JPA]'
+		}
+
+		darAddressMapper = component 'DAR Address Mapper' {
+			summary 'Maps each DAR entity to the internal JSON address document'
+			description '''
+				Transforms raw DAR entity data from the bundle into the internal JSON address document format.
+				Sets eventaction to "i" (insert) for all records in a full load.
+				Passes the enriched document to the DAR Address Event Publisher.
+			'''
+			link ../../shared/docs/Datafordeler/DarAddressDto.schema.json "DarAddressDto Schema"
+			link ../../shared/docs/Datafordeler/DAR-to-LogSky-Mapping.md "DAR → LogSky Mapping"
+		}
+
+		darAddressEventPublisher = component 'DAR Address Event Publisher' {
+			summary 'Publishes each mapped address document to the dar.address.queue via AMQP'
+			description '''
+				Publishes the enriched JSON address document to the dar.address.queue
+				with routing key dar-address-updated, and awaits broker confirmation
+				before signalling the Load Orchestrator to advance to the next entity.
+			'''
+			technology '[AMQP]'
+		}
+
+		fullLoadApiController -> loadOrchestrator 'Clears bundle store and triggers full load'
+		loadOrchestrator -> darGraphQLPaginationClient 'Fetch next bundle of pages'
+		darGraphQLPaginationClient -> datafordeler.darGraphQL 'Fetch page of DAR entities' {
+			technology 'GraphQL, HTTPS'
+		}
+		loadOrchestrator -> bundleStoreRepository 'Persist bundle / update status'
+		bundleStoreRepository -> DatafordelerIngestorService.fullLoadBundleStore 'CRUD bundles' {
+			technology 'JDBC'
+		}
+		loadOrchestrator -> darAddressMapper 'Map each entity in bundle'
+		darAddressMapper -> darAddressEventPublisher 'Pass mapped address document'
+		darAddressEventPublisher -> darAddressQueue 'Publish address event' {
+			technology 'AMQP'
+		}
+	}
+
+	extend DatafordelerIngestorService.darEventConnector {
+		darGraphQLSubscriptionClient = component 'DAR GraphQL Subscription Client' {
+			summary 'Maintains the GraphQL subscription and orchestrates the runtime event processing flow'
+			description '''
+				Holds the open WebSocket connection to Datafordeler and receives incoming DAR change events.
+				Coordinates the full runtime flow: delegates entity fetching, triggers address mapping,
+				confirms successful publication, and commits the processed event ID via the Event State Repository.
+				Handles WebSocket reconnection with exponential backoff and triggers the Startup Sequence on recovery.
+			'''
+			technology '[GraphQL Subscriptions, WebSocket]'
+		}
+
+		darEntityQueryHandler = component 'DAR Entity Query Handler' {
+			summary 'Fetches the full DAR entity from Datafordeler GraphQL, with retry and dead-letter handling'
+			description '''
+				On each change event, queries Datafordeler GraphQL API for the complete entity data
+				using the rowId and rowVersion from the event payload.
+				Retries up to 3 times with exponential backoff on failure.
+				If all retries fail, places the event on a dead letter queue and stops processing.
+			'''
+			technology '[GraphQL, HTTPS]'
+		}
+
+		darAddressMapper = component 'DAR Address Mapper' {
+			summary 'Maps DAR GraphQL entity response to the internal JSON address document'
+			description '''
+				Transforms the raw DAR entity data returned by the Entity Query Handler
+				into the internal JSON address document format.
+				Enriches the document with the eventaction field (i / u / d)
+				before handing off to the DAR Address Event Publisher.
+			'''
+			link ../../shared/docs/Datafordeler/DarAddressDto.schema.json "DarAddressDto Schema"
+			link ../../shared/docs/Datafordeler/DAR-to-LogSky-Mapping.md "DAR → LogSky Mapping"
+		}
+
+		darAddressEventPublisher = component 'DAR Address Event Publisher' {
+			summary 'Publishes enriched DAR Address events to the dar.address.queue via AMQP'
+			description '''
+				Publishes the enriched JSON address document to the dar.address.queue
+				with routing key dar-address-updated, and awaits broker confirmation.
+				After confirmed delivery, notifies the DAR GraphQL Subscription Client
+				and triggers the Event State Repository to persist the processed event ID.
+			'''
+			technology '[AMQP]'
+		}
+
+		eventStateRepository = component 'Event State Repository Handler' {
+			summary 'Spring Data Redis repository persisting the last processed DAR event ID'
+			description '''
+				Manages read and write access to the Event Connector State Redis store.
+				Persists the ID of the last successfully processed DAR event, enabling
+				crash recovery and missed-event replay during the Startup Sequence.
+			'''
+			technology '[Spring Data Redis]'
+		}
+
+		darGraphQLSubscriptionClient -> datafordeler.darGraphQL 'Subscribes to DAR change events' {
+			technology 'GraphQL Subscriptions, WebSocket'
+		}
+		darGraphQLSubscriptionClient -> darEntityQueryHandler 'Triggers on change event'
+		darEntityQueryHandler -> darAddressMapper 'Passes raw entity data'
+		darAddressMapper -> darAddressEventPublisher 'Passes enriched JSON address document'
+		darAddressEventPublisher -> darAddressQueue 'Publishes DAR Address objects' {
+			technology 'AMQP'
+		}
+		darAddressEventPublisher -> eventStateRepository 'Updates last processed event ID'
+		eventStateRepository -> DatafordelerIngestorService.eventConnectorState 'CRUD last processed event ID' {
+			technology 'Redis'
+		}
+	}
+}

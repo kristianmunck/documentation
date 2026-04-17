@@ -1,0 +1,20 @@
+model {
+	extend logSky {
+		logSkyDatabase = OracleDatabase 'LogSky Database' {
+			technology '[Oracle DB]'
+			summary 'Oracle database storing the complete Danish address registry for the dao IT Platform'
+			description '''
+				Provides high-availability, transactional access to Danish address data used across dao services.
+				Contains PL/SQL stored procedures for address import, deduplication, validation,
+				and normalization — invoked directly by the DAR Address LogSky Processor.
+
+				After each successful write the stored procedures publish a dao Address event
+				directly to the logsky.address.queue.
+			'''
+		}
+
+		logSkyDatabase -> logSkyAddressQueue 'Publishes dao Address events after write' {
+			technology 'AMQP'
+		}
+	}
+}

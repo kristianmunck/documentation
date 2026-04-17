@@ -1,0 +1,17 @@
+model {
+	extend DARAddressLogSkyProcessorService {
+		darAddressLogSkyUpdater = container 'DAR Address LogSky Updater' {
+			summary 'Consumes DAR Address events and persists them to LogSky via PL/SQL stored procedures'
+			description '''
+				Spring Boot container that bridges the dar-address-queue and the LogSky Oracle database.
+				For each incoming DAR Address event, it maps the JSON payload to an Oracle DTO
+				and invokes the appropriate LogSky PL/SQL stored procedure based on the eventaction.
+
+				Named specifically for its target — LogSky — to allow a parallel container targeting
+				the future PostgreSQL/PostGIS address database to coexist within the same service
+				without structural changes.
+			'''
+			technology '[Java Spring Boot]'
+		}
+	}
+}

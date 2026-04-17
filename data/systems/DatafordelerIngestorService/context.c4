@@ -1,0 +1,29 @@
+model {
+	DatafordelerIngestorService = softwaresystem 'Datafordeler Ingestor Service' {
+		#microservice
+		#under-construction
+		summary 'Ingests and distributes data from Datafordeler (DAR, CPR, and future sources)'
+		description '''
+			The Datafordeler Ingestor Service is responsible for keeping dao's internal data
+			synchronized with authoritative Danish registers provided by Datafordeler.
+
+			**Current scope:**
+			- Polls and fetches address updates from the DAR GraphQL API via HTTPS
+			- Transforms raw DAR Address objects into the internal dao message format
+			- Publishes DAR Address objects to the dar.address.queue for downstream consumption via AMQP
+
+			**Planned scope:**
+			- CPR data (persons and addresses) from Datafordeler
+			- Additional Datafordeler data sources as needed
+		'''
+		icon ../../local_icons/microservice.png
+	}
+
+	DatafordelerIngestorService -> datafordeler.darGraphQL 'Fetches address data' {
+		technology 'GraphQL, HTTPS'
+	}
+
+	DatafordelerIngestorService -> darAddressQueue 'Publishes DAR Address objects' {
+		technology 'AMQP'
+	}
+}

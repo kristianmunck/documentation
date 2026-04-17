@@ -1,0 +1,21 @@
+model {
+	datafordeler = externalSoftwaresystem 'Datafordeler' {
+		#external-system
+		summary 'Danish national data distribution platform'
+		description '''
+			Datafordeler is a Danish national data distribution platform operated by the Danish government (Styrelsen for Dataforsyning og Infrastruktur).
+			It provides authoritative access to public data registers, including the Danish Address Register (DAR),
+			the Central Business Register (CVR), and other national data sources.
+		'''
+
+		darGraphQL = externalContainer 'DAR GraphQL' {
+			technology '[GraphQL, HTTPS]'
+			summary 'GraphQL API interface to the Danish Address Register (DAR)'
+			description '''
+				Provides structured, queryable access to authoritative Danish address data including
+				streets, access addresses, localities, municipalities, and postal codes.
+				Changes to address data are available near real-time through the API.
+			'''
+		}
+	}
+}

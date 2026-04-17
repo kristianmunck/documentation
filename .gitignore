@@ -1,4 +1,8 @@
 _local/
 *.workspace
+*.code-workspace
 .vscode/mcp.json
 .claude/
+.agents/
+.continue/
+skills-lock.json

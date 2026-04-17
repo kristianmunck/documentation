@@ -1,0 +1,78 @@
+model {
+	extend DatafordelerIngestorService {
+		darFullLoadUtility = container 'DAR Full Load Utility' {
+			summary 'Full load of all DAR entities, triggered on demand via REST API'
+			description '''
+				On-demand service that performs a complete ingestion of all entities from the
+				Danish Address Register (DAR) via the Datafordeler GraphQL API.
+
+				**Pattern: Fetch-Checkpoint-Process**
+				Implements the fetch-checkpoint-process pattern for resilient batch processing.
+				Each cycle fetches a bundle of pages from DAR GraphQL, persists the raw bundle
+				to a PostgreSQL store, then processes each entity in the bundle — mapping and
+				publishing to the dar.address.queue — before moving on to the next bundle.
+				Only one bundle is held in memory at a time, keeping the memory footprint bounded.
+
+				**Resilience benefits:**
+				- *Connection loss to DAR GraphQL mid-run:* Already-fetched bundles are safe in the
+				  database; only the current bundle needs a retry.
+				- *AMQP failure mid-bundle:* The exact failing entity is known; retry from that point
+				  without re-fetching from GraphQL.
+				- *Process crash:* Bundle status (PENDING / PROCESSING / DONE / FAILED) persists
+				  across restarts, enabling resume within the same run.
+				- *Audit trail:* The bundle store provides full visibility into ingestion progress.
+
+				Each new API call clears the bundle store and starts from the first page,
+				ensuring a clean full load every time.
+			'''
+			technology '[Java Spring Boot]'
+		}
+
+		darEventConnector = container 'DAR Event Connector' {
+			summary 'Listens for DAR change events and forwards address updates'
+			description '''
+				Long-running service that subscribes to DAR change events from Datafordeler.
+				For each change event, it queries the full entity via the GraphQL API,
+				transforms it into a DAR Address object, and publishes it to the dar.address.queue.
+			'''
+			technology '[Java Spring Boot]'
+		}
+
+		fullLoadBundleStore = PostgreSQLDatabase 'Full Load Bundle Store' {
+			summary 'Persists raw DAR bundles and tracks processing status during a full load run'
+			description '''
+				PostgreSQL database used exclusively by the DAR Full Load Utility.
+				Stores raw fetched bundles with a status field (PENDING / PROCESSING / DONE / FAILED),
+				enabling the Load Orchestrator to resume from the last unprocessed bundle after a crash,
+				and providing a full audit trail of ingestion progress.
+				Cleared at the start of each new full load triggered via the REST API.
+			'''
+		}
+
+		eventConnectorState = RedisDatabase 'Event Connector State' {
+			summary 'Persists the last processed DAR event ID for crash recovery'
+			description '''
+				Redis state store used exclusively by the DAR Event Connector.
+				Persists the ID of the last successfully processed DAR event so that
+				on restart or recovery after downtime, missed events can be replayed
+				before re-establishing the GraphQL subscription.
+			'''
+		}
+
+		darFullLoadUtility -> fullLoadBundleStore 'Persists and reads bundles'
+		darFullLoadUtility -> datafordeler.darGraphQL 'Fetches all DAR entities via paginated GraphQL queries' {
+			technology 'GraphQL, HTTPS'
+		}
+		darFullLoadUtility -> darAddressQueue 'Publishes full load of DAR Address objects' {
+			technology 'AMQP'
+		}
+
+		darEventConnector -> eventConnectorState 'Reads / writes last processed event ID'
+		darEventConnector -> datafordeler.darGraphQL 'Queries missed events and subscribes to change stream' {
+			technology 'GraphQL, WebSocket'
+		}
+		darEventConnector -> darAddressQueue 'Publishes DAR Address change events' {
+			technology 'AMQP'
+		}
+	}
+}

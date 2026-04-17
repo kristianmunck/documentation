@@ -1,0 +1,53 @@
+model {
+	extend DARAddressLogSkyProcessorService.darAddressLogSkyUpdater {
+		darAddressQueueConsumer = component 'DAR Address Queue Consumer' {
+			summary 'AMQP consumer that receives DAR Address objects from the dar.address.queue'
+			description '''
+				Subscribes to the dar.address.queue and deserializes incoming DAR Address JSON messages.
+				Each message carries the full address payload and an eventaction (i / u / d)
+				indicating the required database operation.
+				Delegates to the DAR Address DTO Mapper for transformation.
+			'''
+			technology '[Spring AMQP]'
+		}
+
+		darAddressDtoMapper = component 'DAR Address DTO Mapper' {
+			summary 'Maps the internal JSON address document to an Oracle stored procedure DTO'
+			description '''
+				Transforms the internal DAR Address JSON document into an Oracle DTO —
+				a Java bean whose fields match the parameter signature of the LogSky PL/SQL
+				stored procedures. Passes the DTO along with the eventaction to the
+				LogSky Address Repository for persistence.
+			'''
+		}
+
+		logSkyAddressRepository = component 'LogSky Address Repository Handler' {
+			summary 'Invokes LogSky PL/SQL stored procedures via JDBC based on eventaction'
+			description '''
+				Spring JDBC repository responsible for persisting address data to LogSky.
+				Routes based on the eventaction field:
+
+				- **i / u (insert or update):** Calls the UPSERT stored procedure, which internally
+				  executes an Oracle MERGE INTO statement — idempotent and handles both new records
+				  and updates within a single operation. Ensures full-load re-delivery is safe.
+				- **d (delete):** Calls the DELETE stored procedure to remove the address record.
+
+				Stored procedures are invoked using Spring SimpleJdbcCall, which handles
+				Oracle parameter binding and type mapping.
+			'''
+			technology '[Spring JDBC, SimpleJdbcCall, Oracle JDBC]'
+		}
+
+		darAddressQueueConsumer -> darAddressQueue 'Consume DAR Address objects' {
+			technology 'AMQP'
+		}
+		darAddressQueueConsumer -> darAddressDtoMapper 'Pass deserialized address object and eventaction'
+		darAddressDtoMapper -> logSkyAddressRepository 'Pass Oracle DTO and eventaction'
+		logSkyAddressRepository -> logSky.logSkyDatabase.darAddressUpsertProc 'Call UPSERT stored procedure' {
+			technology 'JDBC, PL/SQL'
+		}
+		logSkyAddressRepository -> logSky.logSkyDatabase.darAddressDeleteProc 'Call DELETE stored procedure' {
+			technology 'JDBC, PL/SQL'
+		}
+	}
+}

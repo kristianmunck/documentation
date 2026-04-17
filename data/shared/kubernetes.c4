@@ -1,0 +1,10 @@
+model {
+	kubernetes = softwaresystem 'Kubernetes' {
+		summary 'Container orchestration platform for dao microservices'
+		description '''
+			Kubernetes cluster responsible for scheduling, starting, and managing
+			all dao microservice pods. Handles health checks, restarts, and scaling.
+		'''
+		icon tech:kubernetes
+	}
+}

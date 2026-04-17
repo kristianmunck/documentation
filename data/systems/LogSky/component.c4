@@ -1,0 +1,36 @@
+model {
+	extend logSky.logSkyDatabase {
+		darAddressUpsertProc = component 'DAR Address UPSERT Procedure' {
+			technology '[PL/SQL]'
+			summary 'Inserts or updates a DAR Address record and publishes a dao Address event'
+			description '''
+				Oracle PL/SQL stored procedure invoked for eventaction **i** (insert) and **u** (update).
+				Internally executes an Oracle MERGE INTO statement, making the operation idempotent:
+				a new record is inserted if no match is found, otherwise the existing record is updated.
+				Safe for full-load re-delivery — re-processing the same address does not create duplicates.
+
+				After writing, publishes a **dao.address.created** or **dao.address.updated** event
+				directly to the logsky.address.queue.
+			'''
+		}
+
+		darAddressDeleteProc = component 'DAR Address DELETE Procedure' {
+			technology '[PL/SQL]'
+			summary 'Removes a DAR Address record and publishes a dao.address.deleted event'
+			description '''
+				Oracle PL/SQL stored procedure invoked for eventaction **d** (delete).
+				Removes the address record identified by the incoming DAR ID from the LogSky address table.
+
+				After writing, publishes a **dao.address.deleted** event
+				directly to the logsky.address.queue.
+			'''
+		}
+
+		darAddressUpsertProc -> logSkyAddressQueue 'Publish dao Address event' {
+			technology 'AMQP'
+		}
+		darAddressDeleteProc -> logSkyAddressQueue 'Publish dao Address event' {
+			technology 'AMQP'
+		}
+	}
+}

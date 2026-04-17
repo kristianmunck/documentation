@@ -1,0 +1,11 @@
+model {
+	darAddressQueue = RabbitMQ 'dar.address.queue' {
+		summary 'AMQP queue distributing DAR Address objects between ingestor and processor'
+		description '''
+			Dedicated AMQP message queue hosted on the shared RabbitMQ infrastructure.
+			The Datafordeler Ingestor Service publishes DAR Address objects to this queue,
+			and the DAR Address LogSky Processor consumes them for persistence into LogSky.
+		'''
+		technology '[RabbitMQ, AMQP]'
+	}
+}
